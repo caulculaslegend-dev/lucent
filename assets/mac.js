@@ -7,8 +7,8 @@
   'use strict';
   const screenEl = document.getElementById('screen');
   if (!screenEl) return;
-  const V = 'v=250';
-  const W = 1440; const H = 900;
+  const V = 'v=251';
+  const W = (window.LUCENT_SCREEN && window.LUCENT_SCREEN.w) || 1440; const H = (window.LUCENT_SCREEN && window.LUCENT_SCREEN.h) || 900;
   const coarse = matchMedia('(pointer: coarse)').matches;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s, el = document) => el.querySelector(s);
@@ -18,10 +18,17 @@
   const WALLS = [
     { id: 'halo', name: 'Halo', live: 'walls/live/halo.html', glow: '#5a4fd0' },
     { id: 'fluid', name: 'Fluid', live: 'walls/live/fluid.html', glow: '#a456d6', touch: true },
+    { id: 'net', name: 'Neon net', live: 'walls/live/net.html', glow: '#ff3f81', touch: true },
+    { id: 'globe', name: 'Night globe', live: 'walls/live/globe.html', glow: '#3fd2ff' },
     { id: 'clouds', name: 'Above the clouds', live: 'walls/live/clouds.html', glow: '#5fb8dc' },
+    { id: 'lagoon', name: 'Lagoon', live: 'walls/live/lagoon.html', glow: '#2fb7a6' },
     { id: 'haze', name: 'Pink haze', live: 'walls/live/haze.html', glow: '#dd4cf2' },
+    { id: 'rings', name: 'Orbit rings', live: 'walls/live/rings.html', glow: '#5ad1ff' },
     { id: 'flock', name: 'Night flock', live: 'walls/live/flock.html', glow: '#3a5be0', touch: true },
+    { id: 'embers', name: 'Ember field', live: 'walls/live/embers.html', glow: '#ff8a2a' },
     { id: 'tide', name: 'Midnight tide', live: 'walls/live/tide.html', glow: '#1f6fd0' },
+    { id: 'ripple', name: 'Violet ripple', live: 'walls/live/ripple.html', glow: '#8f7bff' },
+    { id: 'contours', name: 'Contours', live: 'walls/live/contours.html', glow: '#4fb7a6' },
     { id: 'scarlet-tree', name: 'Scarlet Tree', glow: '#ff8a3d' },
     { id: 'safe-landing', name: 'Safe Landing', glow: '#f2914c' },
     { id: 'nuvole-night', name: 'Nuvole at Night', glow: '#b83cc4' },
@@ -34,7 +41,8 @@
     { id: 'rainbow-ribbons', name: 'Rainbow Ribbons', glow: '#a2527d' }
   ].map((w) => ({ ...w, thumb: `walls/thumbs/${w.id}.webp?${V}`, image: w.live ? `walls/posters/${w.id}.webp?${V}` : `walls/stills/${w.id}.webp?${V}` }));
   const BY = Object.fromEntries(WALLS.map((w) => [w.id, w]));
-  const DOCK = [['lucent', 'Lucent', 'assets/icon-256.png?v=240'], ['files', 'Files', 'assets/dock/files.png?v=240'], ['browser', 'Browser', 'assets/dock/browser.png?v=240'], ['chat', 'Messages', 'assets/dock/chat.png?v=240'], ['music', 'Music', 'assets/dock/music.png?v=240'], ['photos', 'Photos', 'assets/dock/photos.png?v=240'], ['notes', 'Notes', 'assets/dock/notes.png?v=240'], ['code', 'Code', 'assets/dock/code.png?v=240'], ['games', 'Games', 'assets/dock/games.png?v=240'], null, ['downloads', 'Downloads', 'assets/dock/downloads.png?v=240'], ['trash', 'Trash', 'assets/dock/trash.png?v=240']];
+  const IC = (n) => `assets/dock2/${n}.svg?${V}`;
+  const DOCK = [['lucent', 'Lucent', 'assets/icon-256.png?v=240'], ['files', 'Files', IC('files')], ['browser', 'Browser', IC('browser')], ['chat', 'Messages', IC('chat')], ['music', 'Music', IC('music')], ['photos', 'Photos', IC('photos')], ['notes', 'Notes', IC('notes')], ['terminal', 'Terminal', IC('terminal')], ['games', 'Games', IC('games')], null, ['downloads', 'Downloads', IC('downloads')], ['trash', 'Trash', IC('trash')]];
   const ICON = {
     play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>',
     pause: '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
@@ -62,7 +70,7 @@
       </div>
       <div class="widget w-clock" data-w="clock" style="left:44px;top:66px"><svg viewBox="0 0 170 170" id="clockSvg"></svg></div>
       <div class="widget w-weather" data-w="weather" style="left:44px;top:258px"><span class="sun"></span><div class="city" id="wCity">Your town</div><div class="deg">24°</div><small>Sunny</small><small>H 27°  L 18°</small></div>
-      <div class="widget w-cal" data-w="cal" style="left:1166px;top:66px" id="wCal"></div>
+      <div class="widget w-cal" data-w="cal" style="left:${W - 274}px;top:66px" id="wCal"></div>
       <div id="wins"></div>
       <nav class="dock" id="dock" aria-label="Dock"></nav>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -122,30 +130,45 @@
   if (new Date().getMonth() === 11 && window.LucentAccessories) requestAnimationFrame(() => { try { window.LucentAccessories.apply($('#lkPic'), $('#lkPic .av'), ['santa'], { seed: 3 }); } catch (e) { /* decoration only */ } });
 
   // ------------------------------------------------------------------ wallpapers
-  let current = null; let liveFrame = null; let visible = true;
-  function setWall(id, quiet) {
-    const w = BY[id]; if (!w || (current && current.id === id)) return;
+  let current = null; let liveFrame = null; let visible = true; let beforeVideo = null; let vidEl = null;
+  // A wallpaper is one of WALLS (by id) or, from the app window, any picture, web page or video.
+  function setWall(id, quiet) { const w = typeof id === 'string' ? BY[id] : id; if (w) setWallObj(w, quiet); }
+  function setWallObj(w, quiet) {
+    if (!w || (current && current.id === w.id)) return;
+    if (!w.video && current && current.video) { /* leaving a video */ } else if (w.video && current && !current.video) beforeVideo = current;
     current = w;
     const layer = document.createElement('div');
-    layer.style.backgroundImage = `url("${w.image}")`;
-    if (w.live) {
+    if (w.image) layer.style.backgroundImage = `url("${w.image}")`;
+    liveFrame = null; vidEl = null;
+    const page = w.live || w.url;
+    if (page) {
       const f = document.createElement('iframe');
       f.title = `${w.name}, a live wallpaper`; f.loading = 'eager'; f.setAttribute('allow', 'autoplay');
-      f.src = visible ? w.live : 'about:blank'; f.dataset.src = w.live;
-      const ready = () => setTimeout(() => f.classList.add('ready'), 250);
-      f.addEventListener('load', () => { if (f.src !== 'about:blank') setTimeout(ready, 900); });
+      f.setAttribute('referrerpolicy', 'no-referrer');
+      f.src = visible ? page : 'about:blank'; f.dataset.src = page;
+      const ready = () => setTimeout(() => f.classList.add('ready'), window.LUCENT_FAST_READY ? 0 : 250);
+      f.addEventListener('load', () => { if (f.src !== 'about:blank') setTimeout(ready, window.LUCENT_FAST_READY ? 0 : w.url ? 300 : 900); });
       f._ready = ready;
       layer.appendChild(f);
       liveFrame = f;
-    } else liveFrame = null;
+      if (w.url && !w.image) layer.style.background = '#101014';
+    } else if (w.video) {
+      const v = document.createElement('video');
+      Object.assign(v, { src: (window.LUCENT_VIDEO_MAP && window.LUCENT_VIDEO_MAP(w.video)) || w.video, autoplay: true, loop: true, muted: true, playsInline: true }); v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.className = 'ready'; layer.appendChild(v); vidEl = v;
+      v.play().catch(() => {});
+    }
     wall.appendChild(layer);
     requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('on')));
     const old = [...wall.children].filter((x) => x !== layer);
     setTimeout(() => old.forEach((x) => x.remove()), calm ? 50 : 1000);
-    const hero = document.getElementById('hero'); if (hero) hero.style.setProperty('--glow', w.glow);
-    $$('#picker button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === id)));
-    $$('.lw .wp').forEach((b) => b.classList.toggle('on', b.dataset.w === id));
-    if (!quiet && !vs.classList.contains('locked')) toast(w.live ? `${w.name} is live` : `${w.name}`, w.live ? 'A live wallpaper. Move the mouse over it.' : 'Wallpaper changed.');
+    const hero = document.getElementById('hero'); if (hero && w.glow) hero.style.setProperty('--glow', w.glow);
+    $$('#picker button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === w.id)));
+    island.classList.toggle('yt', !!w.yt); paintMusic();
+    if (!quiet && !vs.classList.contains('locked')) {
+      if (w.yt) toast(`${w.name}`, `Playing on your wallpaper from ${w.channel || 'YouTube'}. The island shows it.`);
+      else toast(w.live || w.url ? `${w.name} is live` : `${w.name}`, w.live ? 'A live wallpaper. Move the mouse over it.' : w.url ? 'A website as your wallpaper.' : 'Wallpaper changed.');
+    }
   }
   window.addEventListener('message', (e) => {
     const m = e.data || {}; if (!m.lucent || !liveFrame || e.source !== liveFrame.contentWindow) return;
@@ -203,7 +226,16 @@
     if (mode === 'peek') paintPeek(why);
     if (mode === 'open') { paintOpen(); mark('notch'); }
   }
+  const ytOn = () => !!(current && current.yt && vidEl);
   function paintPeek(why) {
+    if (why === 'game' || why === 'resume') {
+      $('#isPeek').innerHTML = `<div class="hello"><span><b>${why === 'game' ? 'Game on' : 'Back to the desktop'}</b><br>${why === 'game' ? 'Your wallpaper is paused while you play' : 'Your wallpaper is playing again'}</span><span class="pz">${why === 'game' ? ICON.pause : ICON.play}</span></div>`;
+      return;
+    }
+    if (ytOn() && why !== 'hello') {
+      $('#isPeek').innerHTML = `<div class="np"><span class="art yt"></span><div><b>${esc(current.name)}</b><span>${esc(current.channel || 'YouTube')} · on your wallpaper</span></div><div class="ctl"><button type="button" data-a="toggle" aria-label="Play or pause">${vidEl.paused ? ICON.play : ICON.pause}</button></div></div>`;
+      return;
+    }
     const np = music && musicOn && music.src;
     if (np && why !== 'hello') {
       $('#isPeek').innerHTML = `<div class="np"><span class="art"></span><div><b>Afterglow</b><span>Lucent</span></div><div class="ctl"><button type="button" data-a="toggle" aria-label="${music.paused ? 'Play' : 'Pause'}">${music.paused ? ICON.play : ICON.pause}</button><button type="button" data-a="next" aria-label="Start again">${ICON.next}</button></div></div>`;
@@ -213,13 +245,14 @@
     }
   }
   function paintOpen() {
-    const d = new Date(); const np = music && music.src;
-    $('#isOpen').innerHTML = `<div class="np"><span class="art"></span><div><b>${np ? 'Afterglow' : 'Nothing playing'}</b><span>${np ? 'Lucent, original music' : 'Open Music in the Dock'}</span></div><div class="ctl"><button type="button" data-a="prev" aria-label="Start again">${ICON.prev}</button><button type="button" data-a="toggle" aria-label="Play or pause">${music && !music.paused ? ICON.pause : ICON.play}</button><button type="button" data-a="next" aria-label="Next">${ICON.next}</button></div></div>
+    const d = new Date(); const np = music && music.src; const y = !np && ytOn();
+    const playing = np ? !music.paused : y ? !vidEl.paused : false;
+    $('#isOpen').innerHTML = `<div class="np"><span class="art${y ? ' yt' : ''}"></span><div><b>${esc(np ? 'Afterglow' : y ? current.name : 'Nothing playing')}</b><span>${esc(np ? 'Lucent, original music' : y ? `${current.channel || 'YouTube'} · on your wallpaper` : 'Open Music in the Dock')}</span></div><div class="ctl"><button type="button" data-a="prev" aria-label="Start again">${ICON.prev}</button><button type="button" data-a="toggle" aria-label="Play or pause">${playing ? ICON.pause : ICON.play}</button><button type="button" data-a="next" aria-label="Next">${ICON.next}</button></div></div>
       <div class="prog"><i id="isProg"></i></div>
-      <div class="tiles"><div><b>${esc(d.toLocaleDateString(undefined, { weekday: 'long' }))}</b>${esc(d.toLocaleDateString(undefined, { day: 'numeric', month: 'long' }))}</div><div><b>${Math.round(batLevel * 100)}%</b>Battery</div><div><b>${esc(current ? (current.live ? 'Live' : 'Still') : '')}</b>${esc(current ? current.name : '')}</div></div>`;
+      <div class="tiles"><div><b>${esc(d.toLocaleDateString(undefined, { weekday: 'long' }))}</b>${esc(d.toLocaleDateString(undefined, { day: 'numeric', month: 'long' }))}</div><div><b>${Math.round(batLevel * 100)}%</b>Battery</div><div><b>${esc(current ? (current.yt ? 'Video' : current.live || current.url ? 'Live' : 'Still') : '')}</b>${esc(current ? current.name : '')}</div></div>`;
     paintProg();
   }
-  function paintProg() { const p = $('#isProg'); if (p && music && music.duration) p.style.width = `${(music.currentTime / music.duration) * 100}%`; const t = $('.mw .tl i'); if (t && music && music.duration) t.style.width = `${(music.currentTime / music.duration) * 100}%`; }
+  function paintProg() { const p = $('#isProg'); if (p && !music && ytOn() && vidEl.duration) p.style.width = `${(vidEl.currentTime / vidEl.duration) * 100}%`; if (p && music && music.duration) p.style.width = `${(music.currentTime / music.duration) * 100}%`; const t = $('.mw .tl i'); if (t && music && music.duration) t.style.width = `${(music.currentTime / music.duration) * 100}%`; }
   let peekT = null;
   island.addEventListener('mouseenter', () => { clearTimeout(peekT); if (islandMode !== 'open' && !vs.classList.contains('locked')) { setIsland('peek'); mark('notch'); } });
   island.addEventListener('mouseleave', () => { clearTimeout(peekT); if (islandMode === 'peek') peekT = setTimeout(() => setIsland(''), 260); });
@@ -239,14 +272,15 @@
     return music;
   }
   function musicAction(a) {
+    if (ytOn() && !music) { if (a === 'toggle') { if (vidEl.paused) vidEl.play().catch(() => {}); else vidEl.pause(); } else vidEl.currentTime = 0; paintMusic(); return; }
     ensureMusic();
     if (a === 'toggle') { if (music.paused) music.play().catch(() => {}); else music.pause(); }
     if (a === 'next' || a === 'prev') { music.currentTime = 0; if (music.paused) music.play().catch(() => {}); }
   }
   function paintMusic() {
-    const on = music && !music.paused;
-    island.classList.toggle('live', !!music && musicOn);
-    island.classList.toggle('playing', on);
+    const on = (music && !music.paused) || (ytOn() && !vidEl.paused);
+    island.classList.toggle('live', (!!music && musicOn) || ytOn());
+    island.classList.toggle('playing', !!on);
     const run = $('[data-app="music"]', dock); if (run) run.classList.toggle('run', !!music);
     const mb = $('.mw .ctl .main'); if (mb) { mb.innerHTML = on ? ICON.pause : ICON.play; mb.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
     if (islandMode === 'peek') paintPeek(); if (islandMode === 'open') paintOpen();
@@ -276,92 +310,293 @@
     if (app === 'trash') { dock.classList.remove('shake'); void dock.offsetWidth; dock.classList.add('shake'); toast('Trash', 'Nothing in here. It’s a brand-new Mac.'); return; }
     it.classList.remove('bounce'); void it.offsetWidth; it.classList.add('bounce');
     mark('dock');
-    if (app === 'lucent') openWin('lucent', it);
-    else if (app === 'music') { openWin('music', it); ensureMusic(); if (music.paused) music.play().catch(() => {}); }
-    else if (app === 'notes') openWin('notes', it);
-    else if (app === 'photos') openWin('lucent', it, 'walls');
-    else setTimeout(() => toast(it.getAttribute('aria-label'), 'This one isn’t part of the demo. Try Lucent, Music or Notes.'), 500);
+    if (app === 'downloads') { toggleStack(it); return; }
+    if (app === 'music') { openWin('music', it); ensureMusic(); if (music.paused) music.play().catch(() => {}); return; }
+    openWin(app, it);
   });
 
   // ------------------------------------------------------------------ windows
   const wins = $('#wins'); let z = 10; const open = {};
+  const APPS = {
+    lucent: { title: 'Lucent — a small preview of the app', cls: 'lw2', size: [1120, 730], pos: [Math.round((W - 1120) / 2), 52] },
+    music: { title: 'Music', cls: 'mw', size: [360, 560], pos: [960, 150] },
+    notes: { title: 'Notes', cls: 'nw light', size: [330, 380], pos: [300, 170] },
+    chat: { title: 'Messages', cls: 'cw', size: [400, 590], pos: [940, 92] },
+    files: { title: 'Files', cls: 'fw', size: [760, 470], pos: [200, 150] },
+    browser: { title: 'Browser', cls: 'bw', size: [940, 600], pos: [250, 96] },
+    photos: { title: 'Photos', cls: 'pw', size: [800, 520], pos: [280, 130] },
+    terminal: { title: 'Terminal', cls: 'tw', size: [700, 400], pos: [360, 200] },
+    games: { title: 'Games', cls: 'gw', size: [520, 560], pos: [460, 110] }
+  };
   function openWin(kind, fromEl, tab) {
-    if (open[kind]) { open[kind].style.zIndex = ++z; if (tab && kind === 'lucent') showTab(tab); return; }
+    const A = APPS[kind]; if (!A) return;
+    if (open[kind]) { open[kind].style.zIndex = ++z; if (tab && kind === 'lucent') appGo(tab); return; }
     const el = document.createElement('div');
-    el.className = `win ${kind === 'lucent' ? 'lw' : kind === 'music' ? 'mw' : 'nw light'}`;
-    const title = { lucent: 'Lucent', music: 'Music', notes: 'Notes' }[kind];
-    el.innerHTML = `<div class="bar"><button class="dot" type="button" aria-label="Close"></button><button class="dot y" type="button" aria-label="Minimise"></button><button class="dot g" type="button" aria-label="Zoom" tabindex="-1"></button><span class="t">${title}</span></div><div class="content"></div>`;
-    const size = { lucent: [860, 548], music: [360, 560], notes: [330, 380] }[kind];
-    const pos = { lucent: [(W - size[0]) / 2, 120], music: [960, 150], notes: [300, 170] }[kind];
-    el.style.left = `${pos[0]}px`; el.style.top = `${pos[1]}px`; el.style.zIndex = ++z;
-    if (fromEl) { const r = fromEl.getBoundingClientRect(); const v = vs.getBoundingClientRect(); el.style.setProperty('--ox', `${((r.left + r.width / 2 - v.left) / k - pos[0]).toFixed(0)}px`); el.style.setProperty('--oy', `${((r.top - v.top) / k - pos[1]).toFixed(0)}px`); }
+    el.className = `win ${A.cls}`; el.dataset.kind = kind;
+    el.innerHTML = `<div class="bar"><button class="dot" type="button" aria-label="Close"></button><button class="dot y" type="button" aria-label="Minimise"></button><button class="dot g" type="button" aria-label="Zoom" tabindex="-1"></button><span class="t">${esc(A.title)}</span></div><div class="content"></div>`;
+    const [x, y] = A.pos;
+    el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.width = `${A.size[0]}px`; if (kind !== 'music' && kind !== 'notes') el.style.height = `${A.size[1]}px`; el.style.zIndex = ++z;
+    if (fromEl) { const r = fromEl.getBoundingClientRect(); const v = vs.getBoundingClientRect(); el.style.setProperty('--ox', `${((r.left + r.width / 2 - v.left) / k - x).toFixed(0)}px`); el.style.setProperty('--oy', `${((r.top - v.top) / k - y).toFixed(0)}px`); }
     wins.appendChild(el); open[kind] = el;
     const c = $('.content', el);
-    if (kind === 'lucent') { c.innerHTML = lucentHTML(); showTab(tab || 'walls'); }
-    if (kind === 'music') { c.innerHTML = `<div class="cover"><img src="assets/logo.svg?v=240" alt=""></div><div class="meta"><b>Afterglow</b><span>Lucent, original music</span></div><div class="tl"><i></i></div><div class="ctl"><button type="button" data-a="prev" aria-label="Start again">${ICON.prev}</button><button type="button" class="main" data-a="toggle" aria-label="Play">${ICON.play}</button><button type="button" data-a="next" aria-label="Next">${ICON.next}</button></div>`; paintMusic(); }
-    if (kind === 'notes') {
-      const T = [['lock', 'Unlock the screen'], ['notch', 'Hover the notch, then click it'], ['widget', 'Drag a widget somewhere else'], ['dock', 'Open something from the Dock'], ['walls', 'Change the wallpaper in Lucent'], ['right', 'Right-click the desktop']];
-      c.innerHTML = `<div class="body"><h5>Things to try</h5>${T.map(([id, t]) => `<label class="${done.has(id) ? 'done' : ''}" data-todo="${id}"><input type="checkbox" ${done.has(id) ? 'checked' : ''} tabindex="-1"><span>${t}</span></label>`).join('')}</div>`;
-    }
+    BUILD[kind](c, el, tab);
     el.addEventListener('pointerdown', () => { el.style.zIndex = ++z; });
     el.addEventListener('click', onWinClick);
     $('.dot', el).onclick = () => closeWin(kind); $('.dot.y', el).onclick = () => closeWin(kind);
     drag($('.bar', el), el, { minY: 34 });
-    if (kind === 'notes') $('[data-app="notes"]', dock).classList.add('run');
+    const d = $(`[data-app="${kind}"]`, dock); if (d && kind !== 'lucent') d.classList.add('run');
   }
   function closeWin(kind) {
     const el = open[kind]; if (!el) return; delete open[kind];
     el.classList.add('closing'); setTimeout(() => el.remove(), 280);
-    if (kind === 'notes') $('[data-app="notes"]', dock).classList.remove('run');
-    if (kind === 'music' && music) { music.pause(); music.removeAttribute('src'); music.load(); music = null; island.classList.remove('live', 'playing'); $('[data-app="music"]', dock).classList.remove('run'); if (islandMode) setIsland(islandMode); }
+    const d = $(`[data-app="${kind}"]`, dock); if (d && kind !== 'lucent') d.classList.remove('run');
+    if (kind === 'music' && music) { music.pause(); music.removeAttribute('src'); music.load(); music = null; island.classList.remove('live', 'playing'); if (islandMode) setIsland(islandMode); }
+    if (kind === 'games') gameStop();
+    if (kind === 'chat') chatStop();
+    if (kind === 'terminal') termStop();
   }
-  function lucentHTML() {
-    const grid = (xs) => `<div class="grid">${xs.map((w) => `<button type="button" class="wp${current && current.id === w.id ? ' on' : ''}" data-w="${w.id}" style="background-image:url('${w.thumb}')" aria-label="${esc(w.name)}">${w.live ? '<i>Live</i>' : ''}<span>${esc(w.name)}</span></button>`).join('')}</div>`;
-    return `<div class="head"><img src="assets/icon-64.png?v=240" alt=""><b>Lucent</b><div class="tabs" role="tablist"><button type="button" role="tab" data-tab="walls">Wallpapers</button><button type="button" role="tab" data-tab="dock">Dock</button><button type="button" role="tab" data-tab="island">Island</button><button type="button" role="tab" data-tab="widgets">Widgets</button></div></div>
-      <div class="pane" data-pane="walls"><h4>Live and interactive</h4>${grid(WALLS.filter((w) => w.live))}<h4 style="margin-top:20px">Stills</h4>${grid(WALLS.filter((w) => !w.live))}</div>
-      <div class="pane" data-pane="dock" hidden><div class="opts">
-        <div class="opt"><div><b>Look</b><span>Glass, dark or no background at all</span></div><div class="seg" data-set="dockLook"><button type="button" data-v="">Glass</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="clear">Clear</button></div></div>
-        <div class="opt"><div><b>Icon size</b><span>How big the Dock is</span></div><div class="seg" data-set="dockSize"><button type="button" data-v="48">Small</button><button type="button" data-v="58">Medium</button><button type="button" data-v="68">Large</button></div></div>
-        <div class="opt"><div><b>Magnify</b><span>Icons grow under the pointer</span></div><button type="button" class="tog" role="switch" data-set="magnify"></button></div>
-      </div></div>
-      <div class="pane" data-pane="island" hidden><div class="opts">
-        <div class="opt"><div><b>Shape</b><span>Wrap the notch, or float as a pill</span></div><div class="seg" data-set="islandShape"><button type="button" data-v="">Notch</button><button type="button" data-v="pill">Pill</button></div></div>
-        <div class="opt"><div><b>Show music</b><span>Album art and a level meter beside the notch</span></div><button type="button" class="tog" role="switch" data-set="musicOn"></button></div>
-      </div></div>
-      <div class="pane" data-pane="widgets" hidden><div class="opts">
-        <div class="opt"><div><b>Clock</b><span>An analogue clock</span></div><button type="button" class="tog" role="switch" data-set="w-clock"></button></div>
-        <div class="opt"><div><b>Weather</b><span>Today’s weather</span></div><button type="button" class="tog" role="switch" data-set="w-weather"></button></div>
-        <div class="opt"><div><b>Calendar</b><span>This month</span></div><button type="button" class="tog" role="switch" data-set="w-cal"></button></div>
-      </div></div>`;
+
+  // ---- Lucent: the real app's window, running in this page (app/index.html)
+  let appFrame = null;
+  function appGo(tab) { if (appFrame) { const go = { walls: 'home', dock: 'settings', island: 'settings', widgets: 'widgets' }[tab] || tab; try { appFrame.contentWindow.postMessage({ lucentHost: 1, go }, '*'); } catch (e) { /* loading */ } } }
+  const BUILD = {
+    lucent(c, el, tab) {
+      c.innerHTML = '<div class="appwrap"><div class="apploading"><img src="assets/icon-256.png?v=240" alt=""><span>Opening Lucent…</span></div><iframe title="Lucent, a small preview of the app" src="app/index.html?v=253" loading="eager"></iframe></div>';
+      appFrame = $('iframe', c);
+      appFrame.addEventListener('load', () => { c.querySelector('.apploading').classList.add('gone'); if (tab && tab !== 'walls') setTimeout(() => appGo(tab), 600); });
+    },
+    music(c) { c.innerHTML = `<div class="cover"><img src="assets/logo.svg?v=240" alt=""></div><div class="meta"><b>Afterglow</b><span>Lucent, original music</span></div><div class="tl"><i></i></div><div class="ctl"><button type="button" data-a="prev" aria-label="Start again">${ICON.prev}</button><button type="button" class="main" data-a="toggle" aria-label="Play">${ICON.play}</button><button type="button" data-a="next" aria-label="Next">${ICON.next}</button></div>`; paintMusic(); },
+    notes(c) {
+      const T = [['lock', 'Unlock the screen'], ['notch', 'Hover the notch, then click it'], ['widget', 'Drag a widget somewhere else'], ['dock', 'Open something from the Dock'], ['walls', 'Change the wallpaper in Lucent'], ['right', 'Right-click the desktop']];
+      c.innerHTML = `<div class="body"><h5>Things to try</h5>${T.map(([id, t]) => `<label class="${done.has(id) ? 'done' : ''}" data-todo="${id}"><input type="checkbox" ${done.has(id) ? 'checked' : ''} tabindex="-1"><span>${t}</span></label>`).join('')}</div>`;
+    },
+    chat: buildChat,
+    files: buildFiles,
+    browser: buildBrowser,
+    photos: buildPhotos,
+    terminal: buildTerminal,
+    games: buildGames
+  };
+
+  // Messages from the app window: set the wallpaper, show a notification, close.
+  window.addEventListener('message', (e) => {
+    const m = e.data || {}; if (!m.lucentApp || !appFrame || e.source !== appFrame.contentWindow) return;
+    if (m.type === 'wall') {
+      if (m.restore) { if (beforeVideo) setWallObj(beforeVideo, true); return; }
+      if (m.clear) return;
+      mark('walls');
+      if (m.live && BY[m.live]) return setWall(m.live);
+      if (m.video) return setWallObj({ id: `vid:${m.name}`, name: m.name, video: m.video, yt: !!m.yt, channel: m.channel });
+      if (m.url) return setWallObj({ id: `url:${m.url}`, name: m.name || new URL(m.url).hostname, url: m.url, yt: !!m.yt, channel: m.channel });
+      if (m.image) return setWallObj({ id: `img:${m.image}`, name: m.name || 'Wallpaper', image: m.image });
+    }
+    if (m.type === 'toast') toast(m.title || 'Lucent', m.body || '');
+    if (m.type === 'close') closeWin('lucent');
+  });
+
+  // ---- Messages: a sample group chat
+  const PEOPLE = { maya: ['Maya', '#ff6b9a'], jay: ['Jay', '#4fa3ff'], leo: ['Leo', '#35c47a'], ava: ['Ava', '#b07bff'] };
+  const SCRIPT = [
+    ['maya', 'ok who made their desktop MOVE 😭'],
+    ['jay', 'lucent. the island around the notch is actually so clean'],
+    ['maya', 'wait it shows what i’m playing?? 🔥'],
+    ['leo', 'i put a youtube video on as my wallpaper and it just keeps playing behind everything'],
+    ['ava', 'the dock with widgets in it >>> mine has the weather and a timer now'],
+    ['jay', 'and it’s free??'],
+    ['leo', 'send your setup link'],
+    ['ava', { link: 'Ava’s desktop', sub: 'Lucent page · wallpaper, dock and profile card' }],
+    ['maya', 'the santa hat on your card 💀💀'],
+    ['jay', 'downloading rn']
+  ];
+  const REPLIES = [['maya', 'fr 😭'], ['leo', 'ok that’s hard'], ['ava', 'send your lucent link'], ['jay', 'the island tho'], ['maya', 'which wallpaper is that'], ['leo', 'live wallpapers on a mac finally']];
+  let chatT = []; let chatN = 0;
+  function chatStop() { chatT.forEach(clearTimeout); chatT = []; }
+  function bubble(who, msg) {
+    const box = $('.ch-body', open.chat); if (!box) return;
+    const me = who === 'me'; const p = PEOPLE[who];
+    const row = document.createElement('div'); row.className = `ch-row${me ? ' me' : ''}`;
+    const body = typeof msg === 'string' ? `<div class="bub">${esc(msg)}</div>` : `<button type="button" class="bub link" data-a="page"><b>${esc(msg.link)}</b><span>${esc(msg.sub)}</span></button>`;
+    row.innerHTML = me ? body : `<span class="ch-av" style="background:${p[1]}">${p[0][0]}</span><div><span class="ch-name">${p[0]}</span>${body}</div>`;
+    box.appendChild(row); box.scrollTop = box.scrollHeight;
   }
-  function showTab(tab) {
-    const el = open.lucent; if (!el) return;
-    $$('[data-tab]', el).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-    $$('[data-pane]', el).forEach((p) => { p.hidden = p.dataset.pane !== tab; });
-    paintSettings();
+  function typing(who, ms, then) {
+    const box = $('.ch-body', open.chat); if (!box) return;
+    const t = document.createElement('div'); t.className = 'ch-row typing'; t.innerHTML = `<span class="ch-av" style="background:${PEOPLE[who][1]}">${PEOPLE[who][0][0]}</span><div class="bub dots"><i></i><i></i><i></i></div>`;
+    box.appendChild(t); box.scrollTop = box.scrollHeight;
+    chatT.push(setTimeout(() => { t.remove(); then(); }, ms));
   }
-  const S = { dockLook: '', dockSize: '58', magnify: !coarse, islandShape: '', musicOn: true, 'w-clock': true, 'w-weather': true, 'w-cal': true };
-  function paintSettings() {
-    const el = open.lucent; if (!el) return;
-    $$('.seg', el).forEach((g) => $$('button', g).forEach((b) => b.setAttribute('aria-pressed', String(String(S[g.dataset.set]) === b.dataset.v))));
-    $$('.tog', el).forEach((t) => t.setAttribute('aria-checked', String(!!S[t.dataset.set])));
+  function buildChat(c) {
+    c.innerHTML = `<div class="ch-head"><span class="ch-grp">${['maya', 'jay', 'leo'].map((w) => `<i style="background:${PEOPLE[w][1]}">${PEOPLE[w][0][0]}</i>`).join('')}</span><div><b>desk setups 🖥️</b><span>Maya, Jay, Leo and Ava · a sample chat</span></div></div>
+      <div class="ch-body" role="log" aria-live="polite"></div>
+      <form class="ch-in"><input type="text" placeholder="Message" aria-label="Message" maxlength="140" autocomplete="off"><button type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>`;
+    chatStop(); let i = 0; chatN = 0;
+    const sp = window.LUCENT_CHAT_SPEED || 1;
+    const next = () => { if (!open.chat || i >= SCRIPT.length) return; const [who, msg] = SCRIPT[i++]; typing(who, calm ? 200 : (900 + Math.random() * 700) * sp, () => { bubble(who, msg); chatT.push(setTimeout(next, calm ? 100 : 500 * sp)); }); };
+    chatT.push(setTimeout(next, 500 * sp));
+    $('form', c).addEventListener('submit', (e) => {
+      e.preventDefault(); const inp = $('input', c); const t = inp.value.trim(); if (!t) return; inp.value = '';
+      bubble('me', t); const [who, r] = REPLIES[chatN++ % REPLIES.length];
+      chatT.push(setTimeout(() => typing(who, 1100, () => bubble(who, r)), 500));
+    });
   }
-  function applySettings() {
-    dock.classList.toggle('dark', S.dockLook === 'dark'); dock.classList.toggle('clear', S.dockLook === 'clear');
-    dockSize = +S.dockSize; $$('.it', dock).forEach((it) => { it.style.width = `${dockSize}px`; it.style.height = `${dockSize}px`; });
-    magnify = !!S.magnify; mag();
-    island.classList.toggle('pill', S.islandShape === 'pill');
-    musicOn = !!S.musicOn; island.classList.toggle('live', !!music && musicOn);
-    $('.w-clock').classList.toggle('off', !S['w-clock']); $('.w-weather').classList.toggle('off', !S['w-weather']); $('.w-cal').classList.toggle('off', !S['w-cal']);
-    paintSettings();
+
+  // ---- Files
+  const STILLS = WALLS.filter((w) => !w.live);
+  function buildFiles(c) {
+    const place = (id, n, ic) => `<button type="button" data-place="${id}">${ic}<span>${n}</span></button>`;
+    c.innerHTML = `<div class="fl"><nav class="fl-side">${place('walls', 'Wallpapers', '🖼️')}${place('down', 'Downloads', '⬇️')}${place('desk', 'Desktop', '🖥️')}${place('music', 'Music', '🎵')}</nav><div class="fl-main"><div class="fl-path"></div><div class="fl-grid"></div><p class="fl-hint">Double-click a picture to make it your wallpaper with Lucent.</p></div></div>`;
+    const show = (where) => {
+      $$('.fl-side button', c).forEach((b) => b.classList.toggle('on', b.dataset.place === where));
+      const files = where === 'walls' ? STILLS.map((w) => ({ n: `${w.name}.jpg`, img: w.thumb, w: w.id }))
+        : where === 'down' ? [{ n: 'Lucent-mac-apple-silicon.dmg', ic: 'assets/icon-256.png?v=240', act: 'dmg' }, { n: 'Afterglow.mp3', ic: IC('music'), act: 'song' }, { n: 'install.sh', ic: IC('terminal'), act: 'sh' }]
+          : where === 'music' ? [{ n: 'Afterglow.mp3', ic: IC('music'), act: 'song' }] : [{ n: 'my setup.png', img: current ? current.thumb || current.image : '', act: 'shot' }];
+      $('.fl-path', c).textContent = { walls: 'Wallpapers', down: 'Downloads', desk: 'Desktop', music: 'Music' }[where];
+      $('.fl-grid', c).innerHTML = files.map((f) => `<button type="button" class="fl-f" ${f.w ? `data-wall="${f.w}"` : ''} ${f.act ? `data-act="${f.act}"` : ''}><span class="fl-ic"${f.img ? ` style="background-image:url('${f.img}')"` : ''}>${f.ic ? `<img src="${f.ic}" alt="">` : ''}</span><span class="fl-n">${esc(f.n)}</span></button>`).join('');
+    };
+    c.addEventListener('click', (e) => { const p = e.target.closest('[data-place]'); if (p) show(p.dataset.place); const f = e.target.closest('.fl-f'); if (f) { $$('.fl-f', c).forEach((x) => x.classList.toggle('sel', x === f)); } });
+    c.addEventListener('dblclick', (e) => {
+      const f = e.target.closest('.fl-f'); if (!f) return;
+      if (f.dataset.wall) { setWall(f.dataset.wall); mark('walls'); return; }
+      const a = f.dataset.act;
+      if (a === 'dmg') toast('Lucent', 'Already installed on this Mac. Open it from the Dock.');
+      if (a === 'song') { openWin('music'); ensureMusic(); if (music.paused) music.play().catch(() => {}); }
+      if (a === 'sh') openWin('terminal');
+      if (a === 'shot') toast('my setup.png', 'A screenshot of this desktop.');
+    });
+    show('walls');
+  }
+
+  // ---- Browser: any page can become the wallpaper
+  const SITES = [['fluid', 'Fluid simulation'], ['globe', 'Night globe'], ['net', 'Neon net'], ['lagoon', 'Lagoon'], ['contours', 'Contours'], ['rings', 'Orbit rings']];
+  function buildBrowser(c) {
+    c.innerHTML = `<div class="br-bar"><span class="br-nav">‹ ›</span><form class="br-url"><input type="text" spellcheck="false" autocomplete="off" aria-label="Address" placeholder="Search or type a link"></form><button type="button" class="br-set" data-a="setweb"><img src="assets/icon-64.png?v=240" alt="">Set as wallpaper</button></div>
+      <div class="br-page"><div class="br-start"><h3>Favourites</h3><div class="br-favs">${SITES.map(([id, n]) => `<button type="button" data-site="${id}"><span style="background-image:url('walls/thumbs/${id}.webp?${V}')"></span>${esc(n)}</button>`).join('')}</div><p>Open a page, then press <b>Set as wallpaper</b>. That’s Lucent’s “paste a link” wallpaper: the page keeps running behind your windows.</p></div><iframe title="Web page" hidden referrerpolicy="no-referrer"></iframe></div>`;
+    const f = $('iframe', c); const inp = $('input', c); let cur = '';
+    const go = (u, label) => {
+      cur = u; inp.value = label || u; $('.br-start', c).hidden = true; f.hidden = false; f.src = u; c.dataset.label = label || '';
+    };
+    c.addEventListener('click', (e) => {
+      const s2 = e.target.closest('[data-site]'); if (s2) go(`walls/live/${s2.dataset.site}.html`, `${location.host || 'lucent'}${location.pathname.replace(/[^/]*$/, '')}walls/live/${s2.dataset.site}.html`);
+      const set = e.target.closest('[data-a="setweb"]');
+      if (set) {
+        if (!cur) { toast('Browser', 'Open a page first, then set it as your wallpaper.'); return; }
+        const id = (cur.match(/walls\/live\/(\w+)\.html/) || [])[1];
+        mark('walls');
+        if (id && BY[id]) setWall(id); else setWallObj({ id: `url:${cur}`, name: inp.value.replace(/^https?:\/\//, '').split('/')[0], url: cur });
+      }
+    });
+    $('form', c).addEventListener('submit', (e) => {
+      e.preventDefault(); let u = inp.value.trim(); if (!u) return;
+      if (!/^https?:\/\//i.test(u)) u = /\s/.test(u) || !/\./.test(u) ? `https://duckduckgo.com/?q=${encodeURIComponent(u)}` : `https://${u}`;
+      go(u);
+      toast('Browser', 'Some websites don’t allow being shown inside another page, so they may stay blank here. In Lucent, any link works.');
+    });
+  }
+
+  // ---- Photos
+  function buildPhotos(c) {
+    c.innerHTML = `<div class="ph"><div class="ph-grid">${WALLS.map((w) => `<button type="button" class="ph-p" data-ph="${w.id}" style="background-image:url('${w.thumb}')" aria-label="${esc(w.name)}">${w.live ? '<i>Live</i>' : ''}</button>`).join('')}</div><div class="ph-view" hidden><img alt=""><div class="ph-act"><button type="button" data-a="phback">‹ All photos</button><b></b><button type="button" class="ph-use" data-a="phuse">Use as wallpaper</button></div></div></div>`;
+    let sel = null;
+    c.addEventListener('click', (e) => {
+      const p = e.target.closest('[data-ph]');
+      if (p) { sel = BY[p.dataset.ph]; $('.ph-view img', c).src = sel.image; $('.ph-view b', c).textContent = sel.name; $('.ph-view', c).hidden = false; $('.ph-grid', c).hidden = true; }
+      if (e.target.closest('[data-a="phback"]')) { $('.ph-view', c).hidden = true; $('.ph-grid', c).hidden = false; }
+      if (e.target.closest('[data-a="phuse"]') && sel) { setWall(sel.id); mark('walls'); }
+    });
+  }
+
+  // ---- Terminal: the one-line install, played back
+  let termT = [];
+  function termStop() { termT.forEach(clearTimeout); termT = []; }
+  function buildTerminal(c) {
+    const CMD = 'curl -fsSL https://caulculaslegend-dev.github.io/lucent/install.sh | bash';
+    c.innerHTML = `<div class="tm"><pre class="tm-out" aria-live="polite"></pre><div class="tm-foot"><button type="button" data-a="tmcopy">Copy the command</button><button type="button" data-a="tmrun">Run it again</button></div></div>`;
+    const out = $('.tm-out', c);
+    const line = (t, cls) => { const s2 = document.createElement('span'); if (cls) s2.className = cls; s2.textContent = t; out.appendChild(s2); out.appendChild(document.createTextNode('\n')); out.scrollTop = out.scrollHeight; return s2; };
+    const run = () => {
+      termStop(); out.textContent = ''; const p = line('you@MacBook ~ % ', 'pr'); let i = 0;
+      const type = () => { if (i <= CMD.length) { p.textContent = `you@MacBook ~ % ${CMD.slice(0, i++)}`; termT.push(setTimeout(type, calm ? 0 : 18)); } else steps(); };
+      const steps = () => {
+        const seq = [['Downloading Lucent for Apple silicon Macs…', 500], ['bar', 300], ['Replacing the Lucent in /Applications…', 2200], ['', 500], ['✓ Lucent 2.5.1 is in /Applications. Opening it now.', 400, 'ok'], ['you@MacBook ~ % ', 600, 'pr']];
+        let t = 0;
+        for (const [txt, ms, cls] of seq) {
+          t += ms;
+          termT.push(setTimeout(() => {
+            if (txt === 'bar') { const b = line('', 'bar'); let n = 0; const tick2 = () => { n = Math.min(40, n + 2 + Math.round(Math.random() * 3)); b.textContent = `${'#'.repeat(n)}${' '.repeat(40 - n)} ${Math.round(n / 40 * 100)}%`; if (n < 40) termT.push(setTimeout(tick2, 60)); }; tick2(); } else line(txt, cls);
+            if (cls === 'ok') setTimeout(() => toast('Lucent', 'Lucent is open. It lives in the menu bar and the Dock.'), 600);
+          }, t));
+        }
+      };
+      type();
+    };
+    c.addEventListener('click', (e) => {
+      if (e.target.closest('[data-a="tmrun"]')) run();
+      if (e.target.closest('[data-a="tmcopy"]')) { try { navigator.clipboard.writeText(CMD).then(() => toast('Copied', 'Paste it into Terminal on your Mac to install Lucent.')); } catch (err) { toast('Terminal', CMD); } }
+    });
+    run();
+  }
+
+  // ---- Games: a tiny game, and the wallpaper pauses while you play
+  let game = null;
+  function gameStop() {
+    if (!game) return; cancelAnimationFrame(game.raf); game = null;
+    pauseWall(false); setIsland('peek', 'resume'); setTimeout(() => { if (islandMode === 'peek' && !island.matches(':hover')) setIsland(''); }, 2400);
+  }
+  function pauseWall(p) {
+    if (liveFrame) { try { liveFrame.contentWindow.postMessage({ lucent: p ? 'pause' : 'play' }, '*'); } catch (e) { /* not loaded */ } }
+    if (vidEl) { if (p) vidEl.pause(); else vidEl.play().catch(() => {}); }
+    vs.classList.toggle('wall-paused', !!p);
+  }
+  function buildGames(c) {
+    c.innerHTML = `<div class="gm"><div class="gm-top"><b>Starcatch</b><span>Move the mouse to catch the stars</span><em>0</em></div><canvas width="480" height="430"></canvas></div>`;
+    const cv = $('canvas', c); const g = cv.getContext('2d');
+    game = { x: 240, stars: [], score: 0, miss: 0, t: 0, raf: 0 };
+    pauseWall(true); setIsland('peek', 'game'); setTimeout(() => { if (islandMode === 'peek' && !island.matches(':hover')) setIsland(''); }, 3000);
+    cv.addEventListener('pointermove', (e) => { if (!game) return; const r = cv.getBoundingClientRect(); game.x = ((e.clientX - r.left) / r.width) * 480; });
+    const loop = () => {
+      if (!game) return; game.t++;
+      if (game.t % 34 === 0) game.stars.push({ x: 20 + Math.random() * 440, y: -10, v: 2 + Math.random() * 2.2 + game.score / 25 });
+      g.fillStyle = '#0b0d1a'; g.fillRect(0, 0, 480, 430);
+      for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + (i % 5) / 12})`; g.fillRect((i * 97) % 480, (i * 53 + game.t * (0.2 + (i % 3) / 5)) % 430, 1.5, 1.5); }
+      g.fillStyle = '#a98bff'; g.beginPath(); g.roundRect(game.x - 44, 396, 88, 14, 7); g.fill();
+      for (const s2 of game.stars) {
+        s2.y += s2.v;
+        g.save(); g.translate(s2.x, s2.y); g.rotate(game.t / 20); g.fillStyle = '#ffd36b'; g.beginPath();
+        for (let j = 0; j < 10; j++) { const r = j % 2 ? 5 : 12; g.lineTo(Math.cos(j * Math.PI / 5) * r, Math.sin(j * Math.PI / 5) * r); }
+        g.fill(); g.restore();
+        if (s2.y > 388 && s2.y < 412 && Math.abs(s2.x - game.x) < 50) { s2.hit = true; game.score++; }
+        if (s2.y > 440) { s2.hit = true; game.miss++; }
+      }
+      game.stars = game.stars.filter((s2) => !s2.hit);
+      const em = $('.gm-top em', c); if (em) em.textContent = String(game.score);
+      game.raf = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  // ---- Downloads: a stack that fans out of the Dock
+  let stack = null;
+  function toggleStack(it) {
+    if (stack) { stack.remove(); stack = null; return; }
+    stack = document.createElement('div'); stack.className = 'stack';
+    const items = [['Lucent-mac-apple-silicon.dmg', 'assets/icon-256.png?v=240', 'dmg'], ['Afterglow.mp3', IC('music'), 'song'], ['install.sh', IC('terminal'), 'sh'], ['Wallpapers', IC('files'), 'files']];
+    stack.innerHTML = items.map(([n, ic], i) => `<button type="button" data-st="${items[i][2]}" style="--i:${i}"><img src="${ic}" alt=""><span>${esc(n)}</span></button>`).join('');
+    $('#desk').appendChild(stack);
+    const r = it.getBoundingClientRect(); const v = vs.getBoundingClientRect();
+    stack.style.left = `${((r.left + r.width / 2 - v.left) / k).toFixed(0)}px`;
+    stack.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-st]'); if (!b) return; const a = b.dataset.st; stack.remove(); stack = null;
+      if (a === 'dmg') toast('Lucent', 'Already installed on this Mac. Open it from the Dock.');
+      if (a === 'song') { openWin('music'); ensureMusic(); if (music.paused) music.play().catch(() => {}); }
+      if (a === 'sh') openWin('terminal');
+      if (a === 'files') openWin('files');
+    });
   }
   function onWinClick(e) {
-    const t = e.target.closest('[data-tab],[data-w],.seg button,.tog,[data-a]'); if (!t) return;
-    if (t.dataset.tab) return showTab(t.dataset.tab);
-    if (t.dataset.w) { setWall(t.dataset.w); mark('walls'); return; }
-    if (t.dataset.a) return musicAction(t.dataset.a);
-    if (t.classList.contains('tog')) { S[t.dataset.set] = !S[t.dataset.set]; return applySettings(); }
-    const g = t.closest('.seg'); if (g) { S[g.dataset.set] = t.dataset.v; applySettings(); }
+    const t = e.target.closest('[data-a]'); if (!t) return;
+    const a = t.dataset.a;
+    if (['prev', 'toggle', 'next'].includes(a)) return musicAction(a);
+    if (a === 'page') { openWin('lucent', null, 'profile'); setTimeout(() => appGo('profile'), 1500); }
   }
 
   // ------------------------------------------------------------------ dragging (windows by their bar, widgets anywhere)
@@ -434,5 +669,5 @@
   // ------------------------------------------------------------------ go
   setWall('halo', true);
   paintNotes();
-  window.LucentMac = { setWall, unlock, lock, walls: WALLS };
+  window.LucentMac = { setWall, setWallObj, unlock, lock, walls: WALLS, openWin, closeWin, toast, setIsland, appGo, musicAction, ensureMusic, vs, k: () => k, W, H, app: () => appFrame, win: (n) => open[n], current: () => current };
 })();

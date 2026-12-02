@@ -1,3 +1,4 @@
+try { if (window.parent !== window && window.parent.__VCLOCK) window.parent.__VCLOCK.adopt(window); } catch (e) { /* not recording */ }
 /* Lucent live wallpaper bridge.
    These pages work on their own (paste the link into Lucent's "Add website" to use one on your desktop).
    When the Lucent website shows one inside its MacBook, this lets that page pause it while it's off screen,

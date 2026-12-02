@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-27",
+ "updated": "2026-12-03",
  "sets": [
   {
    "id": "aesthetic",
@@ -880,6 +880,193 @@
    "thumb": "collections/thumbs/flow.webp",
    "w": 3200,
    "h": 1800
+  }
+ ],
+ "live": [
+  {
+   "id": "halo",
+   "title": "Halo",
+   "page": "walls/live/halo.html",
+   "thumb": "walls/thumbs/halo.webp",
+   "poster": "walls/posters/halo.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "night"
+   ]
+  },
+  {
+   "id": "fluid",
+   "title": "Fluid",
+   "page": "walls/live/fluid.html",
+   "thumb": "walls/thumbs/fluid.webp",
+   "poster": "walls/posters/fluid.webp",
+   "author": "WebGL Fluid Simulation by Pavel Dobryakov",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation",
+   "sets": [
+    "abstract"
+   ]
+  },
+  {
+   "id": "net",
+   "title": "Neon net",
+   "page": "walls/live/net.html",
+   "thumb": "walls/thumbs/net.webp",
+   "poster": "walls/posters/net.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "night",
+    "abstract"
+   ]
+  },
+  {
+   "id": "globe",
+   "title": "Night globe",
+   "page": "walls/live/globe.html",
+   "thumb": "walls/thumbs/globe.webp",
+   "poster": "walls/posters/globe.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "night"
+   ]
+  },
+  {
+   "id": "clouds",
+   "title": "Above the clouds",
+   "page": "walls/live/clouds.html",
+   "thumb": "walls/thumbs/clouds.webp",
+   "poster": "walls/posters/clouds.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "scenery"
+   ]
+  },
+  {
+   "id": "lagoon",
+   "title": "Lagoon",
+   "page": "walls/live/lagoon.html",
+   "thumb": "walls/thumbs/lagoon.webp",
+   "poster": "walls/posters/lagoon.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "abstract"
+   ]
+  },
+  {
+   "id": "haze",
+   "title": "Pink haze",
+   "page": "walls/live/haze.html",
+   "thumb": "walls/thumbs/haze.webp",
+   "poster": "walls/posters/haze.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "aesthetic"
+   ]
+  },
+  {
+   "id": "rings",
+   "title": "Orbit rings",
+   "page": "walls/live/rings.html",
+   "thumb": "walls/thumbs/rings.webp",
+   "poster": "walls/posters/rings.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "abstract"
+   ]
+  },
+  {
+   "id": "flock",
+   "title": "Night flock",
+   "page": "walls/live/flock.html",
+   "thumb": "walls/thumbs/flock.webp",
+   "poster": "walls/posters/flock.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "night"
+   ]
+  },
+  {
+   "id": "embers",
+   "title": "Ember field",
+   "page": "walls/live/embers.html",
+   "thumb": "walls/thumbs/embers.webp",
+   "poster": "walls/posters/embers.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "night",
+    "abstract"
+   ]
+  },
+  {
+   "id": "tide",
+   "title": "Midnight tide",
+   "page": "walls/live/tide.html",
+   "thumb": "walls/thumbs/tide.webp",
+   "poster": "walls/posters/tide.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "night"
+   ]
+  },
+  {
+   "id": "ripple",
+   "title": "Violet ripple",
+   "page": "walls/live/ripple.html",
+   "thumb": "walls/thumbs/ripple.webp",
+   "poster": "walls/posters/ripple.webp",
+   "author": "Vanta.js by Teng Bao",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "aesthetic",
+    "abstract"
+   ]
+  },
+  {
+   "id": "contours",
+   "title": "Contours",
+   "page": "walls/live/contours.html",
+   "thumb": "walls/thumbs/contours.webp",
+   "poster": "walls/posters/contours.webp",
+   "author": "Vanta.js by Teng Bao, with p5.js",
+   "license": "MIT",
+   "licenseUrl": "https://opensource.org/license/mit",
+   "source": "https://github.com/tengbao/vanta",
+   "sets": [
+    "abstract"
+   ]
   }
  ]
 }

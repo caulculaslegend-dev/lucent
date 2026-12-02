@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon net · Lucent live wallpaper</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#14092e}#bg{position:fixed;inset:0}</style>
+</head><body><div id="bg"></div>
+<!-- Made with Vanta.js (MIT, Teng Bao) and three.js (MIT). Licences: vendor/LICENSE-vanta.md, vendor/LICENSE-three.txt, vendor/LICENSE-p5.txt -->
+<script src="bridge.js"></script>
+<script src="vendor/three.r134.min.js"></script>
+<script src="vendor/vanta.net.min.js"></script>
+<script>LucentLive.run(() => VANTA.NET(Object.assign({ el: '#bg', mouseControls: true, touchControls: true, gyroControls: false, minHeight: 200, minWidth: 200, scale: 1, scaleMobile: 1 }, { color: 0xff3f81, backgroundColor: 0x14092e, points: 12, maxDistance: 22, spacing: 16, showDots: true })));</script>
+</body></html>

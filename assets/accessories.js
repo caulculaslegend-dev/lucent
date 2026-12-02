@@ -135,7 +135,9 @@
 /* frames */
 .lx-candy{position:absolute;inset:0;border-radius:inherit;padding:5px;background:repeating-linear-gradient(45deg,#e8202f 0 9px,#fff 9px 18px);background-size:25.46px 25.46px;animation:lxCandy 1.6s linear infinite;${MASK_RING}}
 @keyframes lxCandy{to{background-position:25.46px 0}}
-.lx-neon{position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--lxa,0deg),var(--acc,#8b7bff),#ff5fb8,#5ef0ff,var(--acc,#8b7bff));${MASK_RING};animation:lxSpin 4s linear infinite;filter:drop-shadow(0 0 8px var(--acc,#8b7bff))}
+.lx-neon{position:absolute;inset:0;border-radius:inherit;padding:3px;background:conic-gradient(from var(--lxa,0deg),var(--acc,#8b7bff),#ff5fb8,#5ef0ff,var(--acc,#8b7bff));${MASK_RING};animation:lxSpin 4s linear infinite;filter:drop-shadow(0 0 8px var(--acc,#8b7bff))}
+.lx-neon.glow{filter:blur(7px);opacity:.85;padding:5px}
+.lx-moon{position:absolute;right:9%;top:10px;width:calc(26px * var(--u,1));aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fffbe6,#f3dd9c 60%,#d9b96a);box-shadow:0 0 18px 4px rgba(255,230,160,.45);animation:lxTw 4s ease-in-out infinite}
 .lx-frost{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 18px 3px rgba(205,236,255,.5),inset 0 0 0 1.5px rgba(255,255,255,.55);animation:lxFrost 4s ease-in-out infinite}
 @keyframes lxFrost{50%{box-shadow:inset 0 0 28px 7px rgba(205,236,255,.72),inset 0 0 0 1.5px rgba(255,255,255,.8)}}
 .lx-flake{position:absolute;width:calc(22px * var(--u,1));height:calc(22px * var(--u,1));animation:lxRot 14s linear infinite;filter:drop-shadow(0 0 3px rgba(200,235,255,.9))}
@@ -152,11 +154,11 @@
 .lx-aurora{position:absolute;left:0;right:0;top:0;height:var(--bh,120px);background:linear-gradient(115deg,transparent 10%,rgba(52,211,153,.55) 30%,rgba(56,189,248,.45) 48%,rgba(167,139,250,.55) 66%,transparent 85%);background-size:250% 100%;mix-blend-mode:screen;animation:lxAur 9s ease-in-out infinite alternate;filter:blur(6px)}
 @keyframes lxAur{to{background-position:100% 0}}
 .lx-bats,.lx-bfly,.lx-clouds,.lx-storm,.lx-rain{position:absolute;left:0;right:0;top:0;height:var(--bh,120px);overflow:hidden}
-.lx-bats svg{position:absolute;width:calc(28px * var(--u,1));animation:lxBat var(--d) linear infinite;animation-delay:var(--dl);top:var(--y)}
+.lx-bats svg{position:absolute;width:calc(40px * var(--u,1));animation:lxBat var(--d) linear infinite;animation-delay:var(--dl);top:var(--y)}
 @keyframes lxBat{0%{left:-40px;transform:translateY(0)}25%{transform:translateY(-8px)}50%{transform:translateY(4px)}75%{transform:translateY(-6px)}100%{left:calc(100% + 40px);transform:translateY(0)}}
 .lx-bats .w{animation:lxFlap .25s ease-in-out infinite alternate;transform-origin:50% 50%}
 @keyframes lxFlap{to{transform:scaleY(.4)}}
-.lx-bfly svg{position:absolute;width:calc(30px * var(--u,1));top:var(--y);animation:lxFly var(--d) linear infinite;animation-delay:var(--dl)}
+.lx-bfly svg{position:absolute;width:calc(40px * var(--u,1));top:var(--y);animation:lxFly var(--d) linear infinite;animation-delay:var(--dl)}
 @keyframes lxFly{0%{left:-34px;transform:translateY(0) rotate(10deg)}25%{transform:translateY(-12px) rotate(-6deg)}50%{transform:translateY(6px) rotate(12deg)}75%{transform:translateY(-9px) rotate(-4deg)}100%{left:calc(100% + 34px);transform:translateY(0) rotate(10deg)}}
 .lx-bfly .wl,.lx-bfly .wr{transform-box:fill-box;animation:lxWing .28s ease-in-out infinite alternate}
 .lx-bfly .wl{transform-origin:100% 50%}.lx-bfly .wr{transform-origin:0 50%}
@@ -207,7 +209,7 @@
 .lx-orbit .sp{transform-origin:50px 50px;animation:lxRot 12s linear infinite}
 .lx-orbit .sp2{transform-origin:50px 50px;animation:lxRot 7s linear infinite reverse}
 /* name */
-.lx-spark{position:absolute;width:14px;height:14px;animation:lxSpk 1.6s ease-in-out infinite;animation-delay:var(--dl);z-index:8;pointer-events:none}
+.lx-spark{position:absolute!important;display:block!important;width:14px;height:14px;animation:lxSpk 1.6s ease-in-out infinite;animation-delay:var(--dl);z-index:8;pointer-events:none}
 .lx-spark svg{width:100%;height:100%}
 @keyframes lxSpk{0%,100%{opacity:1;transform:scale(1) rotate(0)}50%{opacity:.25;transform:scale(.55) rotate(45deg)}}
 .lx-nm-glitch{animation:lxGlitch 3s steps(1) infinite!important;text-shadow:.6px 0 rgba(255,42,109,.55),-.6px 0 rgba(5,217,232,.55)!important}
@@ -316,7 +318,7 @@
   const CROWN = '<svg viewBox="0 0 100 64"><path d="M8 54 4 16l22 18L50 4l24 30 22-18-4 38Z" fill="#f6c13d" stroke="#b9861b" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="50" width="84" height="10" rx="3" fill="#e2a82a" stroke="#b9861b" stroke-width="2.5"/><circle class="gem" cx="50" cy="34" r="6" fill="#e3263b"/><circle class="gem" style="animation-delay:.6s" cx="27" cy="40" r="4.5" fill="#3aa0ff"/><circle class="gem" style="animation-delay:1.2s" cx="73" cy="40" r="4.5" fill="#2fd07c"/><circle cx="48" cy="32" r="1.8" fill="#fff" opacity=".7"/></svg>';
   const HALO = '<svg viewBox="0 0 100 34"><ellipse class="gl" cx="50" cy="17" rx="40" ry="11" fill="none" stroke="#ffe8a3" stroke-width="7" opacity=".35"/><ellipse cx="50" cy="17" rx="40" ry="11" fill="none" stroke="#ffd95a" stroke-width="3.5"/></svg>';
   const EARS = '<svg viewBox="0 0 120 50"><g class="er"><path d="M6 48 16 4l30 28Z" fill="#2a2a33" stroke="#15151b" stroke-width="2" stroke-linejoin="round"/><path d="M15 40 20 16l16 15Z" fill="#ff9ec4"/></g><g class="er" style="animation-delay:-2.1s"><path d="M114 48 104 4 74 32Z" fill="#2a2a33" stroke="#15151b" stroke-width="2" stroke-linejoin="round"/><path d="M105 40l-5-24-16 15Z" fill="#ff9ec4"/></g></svg>';
-  const ANTLER = '<path d="M40 62C36 46 28 30 16 8M31 38C23 34 15 33 7 34M24 25c3-8 5-14 4-21M19 17c-6-1-10-5-12-11" fill="none" stroke="#7b4a21" stroke-width="6.5" stroke-linecap="round"/><path d="M40 62C36 46 28 30 16 8M31 38C23 34 15 33 7 34M24 25c3-8 5-14 4-21M19 17c-6-1-10-5-12-11" fill="none" stroke="#a8713d" stroke-width="2.2" stroke-linecap="round"/>';
+  const ANTLER = '<path d="M40 62C36 46 28 30 16 8M31 38C23 34 15 33 7 34M24 25c3-8 5-14 4-21M19 17c-6-1-10-5-12-11" fill="none" stroke="#6e3f1a" stroke-width="8" stroke-linecap="round"/><path d="M40 62C36 46 28 30 16 8M31 38C23 34 15 33 7 34M24 25c3-8 5-14 4-21M19 17c-6-1-10-5-12-11" fill="none" stroke="#a8713d" stroke-width="2.2" stroke-linecap="round"/>';
   const ANTLERS = `<svg viewBox="0 0 120 64"><g class="ant">${ANTLER}<g transform="translate(120 0) scale(-1 1)">${ANTLER}</g></g><g class="bell"><path d="M9 35v7" stroke="#c9a227" stroke-width="1.4"/><circle cx="9" cy="46" r="4.4" fill="#f2c14e"/><path d="M6 47.6h6" stroke="#9c7a12" stroke-width="1"/><circle cx="7.6" cy="44.4" r="1.2" fill="#fff" opacity=".75"/></g><g transform="translate(60 52)"><path d="M0 0c-5-6-12-6-11-1 1 3 6 3 11 1Zm0 0c5-6 12-6 11-1-1 3-6 3-11 1Z" fill="#d62839"/><circle r="2.6" fill="#e63946"/></g></svg>`;
   const BOW = '<svg viewBox="0 0 90 70"><g class="tails"><path d="M40 33c-6 10-12 20-18 30l7-1 3 6c4-11 8-22 11-33Z" fill="#f47aa6"/><path d="M50 33c6 10 12 20 18 30l-7-1-3 6c-4-11-8-22-11-33Z" fill="#e8628f"/></g><path d="M44 30C34 14 14 6 8 16c-6 10 6 24 36 18Z" fill="#ff8fb8"/><path d="M46 30C56 14 76 6 82 16c6 10-6 24-36 18Z" fill="#ff8fb8"/><path d="M40 30c-8-8-18-12-24-9M50 30c8-8 18-12 24-9" stroke="#e8628f" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/><path d="M14 15c4-3 10-3 16 0M60 15c4-3 10-3 16 0" stroke="#ffd0e2" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="38" y="24" width="14" height="14" rx="5" fill="#f06f9f"/><path d="M41 27.5c3-1 6-1 8 0" stroke="#ffc3da" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
   const EAR = '<path d="M30 98C18 70 14 30 24 10c8-14 20-4 20 14 0 26-4 50-6 74Z" fill="#fbfbff" stroke="#d6d6e4" stroke-width="2"/><path d="M31 88C24 66 22 36 27 20c4-8 10-2 10 8 0 20-3 42-6 60Z" fill="#ffc6d9"/>';
@@ -327,13 +329,13 @@
     for (let i = 0; i < n; i++) {
       const a = (-155 + (130 * i) / (n - 1)) * Math.PI / 180; const x = 60 + 54 * Math.cos(a); const y = 78 + 54 * Math.sin(a);
       if (i < n - 1) { const b = (-155 + (130 * (i + 0.5)) / (n - 1)) * Math.PI / 180; const lx = 60 + 56 * Math.cos(b); const ly = 78 + 56 * Math.sin(b); leaves += `<ellipse cx="${f1(lx)}" cy="${f1(ly)}" rx="6" ry="2.6" fill="#5fb35a" transform="rotate(${f1(b * 180 / Math.PI + 90)} ${f1(lx)} ${f1(ly)})"/>`; }
-      const [pc, cc] = cols[i]; const rr = i % 2 ? 5 : 6; let petals = '';
+      const [pc, cc] = cols[i]; const rr = i % 2 ? 6 : 7.2; let petals = '';
       for (let k = 0; k < 5; k++) { const pa = (k * 72 + i * 17) * Math.PI / 180; petals += `<circle cx="${f1(x + rr * Math.cos(pa))}" cy="${f1(y + rr * Math.sin(pa))}" r="${f1(rr * 0.82)}" fill="${pc}"/>`; }
       flowers += `<g class="fw" style="--dl:-${f1(i * 0.4)}s">${petals}<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr * 0.6)}" fill="${cc}"/></g>`;
     }
     return `<svg viewBox="0 0 120 72"><path d="M10 59A54 54 0 0 1 110 59" fill="none" stroke="#4a8f45" stroke-width="2.2"/>${leaves}${flowers}</svg>`;
   }
-  const HEADSET = '<svg viewBox="0 0 140 110"><path d="M24 70C24 16 116 16 116 70" fill="none" stroke="#14141a" stroke-width="12" stroke-linecap="round"/><path d="M24 70C24 16 116 16 116 70" fill="none" stroke="#4a4a5a" stroke-width="8" stroke-linecap="round"/><path d="M42 31c17-10 39-10 56 0" fill="none" stroke="#3a3a48" stroke-width="5" stroke-linecap="round"/><path d="M30 52C36 24 104 24 110 52" fill="none" stroke="#8a8aa0" stroke-width="1.6" opacity=".8"/><rect x="6" y="54" width="30" height="42" rx="13" fill="#1c1c25" stroke="#0e0e13" stroke-width="2"/><rect x="104" y="54" width="30" height="42" rx="13" fill="#1c1c25" stroke="#0e0e13" stroke-width="2"/><rect class="rg" x="11.5" y="60" width="19" height="30" rx="8.5" fill="none" stroke="#ff3b9a" stroke-width="3.4"/><rect class="rg" style="animation-delay:-1.5s" x="109.5" y="60" width="19" height="30" rx="8.5" fill="none" stroke="#ff3b9a" stroke-width="3.4"/><path d="M21 92c2 12 14 18 32 16" fill="none" stroke="#24242e" stroke-width="3.6" stroke-linecap="round"/><circle cx="55" cy="108" r="4.2" fill="#24242e"/><circle class="mic" cx="55" cy="108" r="1.5" fill="#ff4545"/></svg>';
+  const HEADSET = '<svg viewBox="0 0 140 112"><defs><linearGradient id="hsB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b4e60"/><stop offset="1" stop-color="#22232c"/></linearGradient><linearGradient id="hsC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3c4b"/><stop offset="1" stop-color="#121219"/></linearGradient><linearGradient id="hsL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3bb0"/><stop offset=".5" stop-color="#7a5cff"/><stop offset="1" stop-color="#2ee6ff"/></linearGradient></defs><path d="M23 68C23 8 117 8 117 68" fill="none" stroke="#0c0c12" stroke-width="14" stroke-linecap="round"/><path d="M23 68C23 8 117 8 117 68" fill="none" stroke="url(#hsB)" stroke-width="9" stroke-linecap="round"/><path d="M33 40C42 18 98 18 107 40" fill="none" stroke="#c4c8dc" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><path d="M44 22c16-7 36-7 52 0" fill="none" stroke="#2c2e3a" stroke-width="7" stroke-linecap="round"/><rect x="17" y="56" width="12" height="10" rx="3" fill="#5c5f73"/><rect x="111" y="56" width="12" height="10" rx="3" fill="#5c5f73"/><rect x="3" y="58" width="36" height="48" rx="16" fill="url(#hsC)" stroke="#08080c" stroke-width="2"/><rect x="101" y="58" width="36" height="48" rx="16" fill="url(#hsC)" stroke="#08080c" stroke-width="2"/><rect class="rg" x="9" y="64" width="24" height="36" rx="11" fill="none" stroke="url(#hsL)" stroke-width="3.2"/><rect class="rg" style="animation-delay:-1.5s" x="107" y="64" width="24" height="36" rx="11" fill="none" stroke="url(#hsL)" stroke-width="3.2"/><rect class="rg glow" x="9" y="64" width="24" height="36" rx="11" fill="none" stroke="url(#hsL)" stroke-width="7" opacity=".35"/><rect class="rg glow" style="animation-delay:-1.5s" x="107" y="64" width="24" height="36" rx="11" fill="none" stroke="url(#hsL)" stroke-width="7" opacity=".35"/><path d="M14 64h14M112 64h14" stroke="#fff" stroke-opacity=".18" stroke-width="2" stroke-linecap="round"/><path d="M24 100c4 9 16 11 30 8" fill="none" stroke="#17171f" stroke-width="4.4" stroke-linecap="round"/><rect x="50" y="102.5" width="12" height="8" rx="4" fill="#17171f"/><circle class="mic" cx="59" cy="106.5" r="1.7" fill="#ff4545"/></svg>';
   function wreath() {
     let leaves = ''; let berries = ''; let lights = '';
     const greens = ['#1e7b3a', '#2a9a4b', '#17642f'];
@@ -362,20 +364,20 @@
     const glass = '<svg class="lx-globe-glass" viewBox="0 0 100 100"><circle cx="50" cy="45" r="43" fill="rgba(190,225,255,.10)" stroke="rgba(255,255,255,.7)" stroke-width="1.6"/><path d="M20 32a34 34 0 0 1 23-20" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5" fill="none"/><circle cx="18" cy="43" r="2" fill="#fff" opacity=".55"/><path d="M31 80h38l4 8H27Z" fill="#c9962b"/><rect x="24" y="87" width="52" height="6" rx="2.5" fill="#9c7420"/><path d="M35 84h30" stroke="#f2d48a" stroke-width="1.3" opacity=".75"/></svg>';
     return `<div class="lx-globe">${flakes}</div>${glass}`;
   }
-  const ORBIT = '<svg class="lx-orbit" viewBox="0 0 100 100" style="overflow:visible"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".8" stroke-dasharray="2 3"/><circle cx="50" cy="50" r="36" fill="none" stroke="rgba(255,255,255,.16)" stroke-width=".6" stroke-dasharray="1 3"/><g class="sp"><circle cx="94" cy="50" r="5" fill="#ffb86b"/><ellipse cx="94" cy="50" rx="8.5" ry="2.6" fill="none" stroke="#ffe0b3" stroke-width="1.2" transform="rotate(-24 94 50)"/><circle cx="6" cy="50" r="3.4" fill="#7ad7ff"/><circle cx="5" cy="49" r="1.1" fill="#fff" opacity=".6"/></g><g class="sp2"><circle cx="50" cy="14" r="2.4" fill="#f5f3ff"/><circle cx="50" cy="86" r="1.8" fill="#c9a8ff"/></g></svg>';
+  const ORBIT = '<svg class="lx-orbit" viewBox="0 0 100 100" style="overflow:visible"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(190,205,255,.55)" stroke-width="1.1" stroke-dasharray="2.5 2.5"/><circle cx="50" cy="50" r="36" fill="none" stroke="rgba(190,205,255,.3)" stroke-width=".8" stroke-dasharray="1 2.5"/><g class="sp"><circle cx="94" cy="50" r="6.4" fill="#ffb86b"/><circle cx="92" cy="48" r="2" fill="#fff" opacity=".45"/><ellipse cx="94" cy="50" rx="8.5" ry="2.6" fill="none" stroke="#ffe0b3" stroke-width="1.2" transform="rotate(-24 94 50)"/><circle cx="6" cy="50" r="4.4" fill="#7ad7ff"/><circle cx="5" cy="49" r="1.1" fill="#fff" opacity=".6"/></g><g class="sp2"><circle cx="50" cy="14" r="2.4" fill="#f5f3ff"/><circle cx="50" cy="86" r="1.8" fill="#c9a8ff"/></g></svg>';
   const SPARK = '<svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z" fill="#fff6c9"/></svg>';
 
   // Head pieces are placed from the avatar: x/y/w are in avatar widths, r is a tilt in degrees.
   const HEAD = {
     santa: { svg: () => SANTA, x: -0.2, y: -0.42, w: 0.9, r: -18 },
-    crown: { svg: () => CROWN, x: 0.22, y: -0.36, w: 0.56 },
+    crown: { svg: () => CROWN, x: 0.13, y: -0.47, w: 0.74, r: -9 },
     halo: { svg: () => HALO, x: 0.1, y: -0.26, w: 0.8 },
     catears: { svg: () => EARS, x: -0.06, y: -0.24, w: 1.12 },
-    antlers: { svg: () => ANTLERS, x: -0.2, y: -0.5, w: 1.4 },
-    bow: { svg: () => BOW, x: 0.4, y: -0.26, w: 0.76, r: 16 },
+    antlers: { svg: () => ANTLERS, x: -0.26, y: -0.6, w: 1.52 },
+    bow: { svg: () => BOW, x: 0.36, y: -0.34, w: 0.92, r: 14 },
     bunny: { svg: () => BUNNY, x: 0.02, y: -0.76, w: 0.96 },
-    flowercrown: { svg: flowercrown, x: -0.06, y: -0.24, w: 1.12 },
-    headset: { svg: () => HEADSET, x: -0.25, y: -0.3, w: 1.5 }
+    flowercrown: { svg: flowercrown, x: -0.1, y: -0.3, w: 1.2 },
+    headset: { svg: () => HEADSET, x: -0.2, y: -0.27, w: 1.4 }
   };
   // Rings sit centred on the avatar; s is their size in avatar widths.
   const RING = {
@@ -428,11 +430,11 @@
         case 'presents': over.push(PRESENTS); break;
         case 'gingerbread': over.push(GINGER); break;
         case 'candy': over.push('<div class="lx-candy"></div>'); break;
-        case 'neon': over.push('<div class="lx-neon"></div>'); break;
+        case 'neon': over.push('<div class="lx-neon glow"></div><div class="lx-neon"></div>'); break;
         case 'frost': over.push('<div class="lx-frost"></div>' + [['left:6px;top:6px', 0], ['right:6px;top:6px', -3], ['left:6px;bottom:6px', -7], ['right:6px;bottom:6px', -10]].map(([pos, d]) => `<span class="lx-flake" style="${pos};animation-delay:${d}s">${FLAKE}</span>`).join('')); break;
         case 'fire': back.push(flames(seed)); break;
         case 'aurora': back.push(`<div class="lx-layer" style="--bh:${bh}px"><div class="lx-aurora"></div></div>`); break;
-        case 'bats': { const r = rng(seed + 3); back.push(`<div class="lx-layer" style="--bh:${bh}px"><div class="lx-bats">${[0, 1, 2].map((i) => BAT.replace('<svg ', `<svg style="--y:${(14 + r() * Math.max(10, bh - 40)).toFixed(0)}px;--d:${f1(7 + r() * 5)}s;--dl:-${f1(i * 3.1)}s" `)).join('')}</div></div>`); break; }
+        case 'bats': { const r = rng(seed + 3); back.push(`<div class="lx-layer" style="--bh:${bh}px"><div class="lx-bats"><span class="lx-moon"></span>${[0, 1, 2, 3, 4].map((i) => BAT.replace('<svg ', `<svg style="--y:${(10 + r() * Math.max(10, bh - 44)).toFixed(0)}px;--d:${f1(6 + r() * 5)}s;--dl:-${f1(i * 2.2)}s" `)).join('')}</div></div>`); break; }
         case 'butterflies': { const r = rng(seed + 4); const cs = [['#5ab0ff', '#2f6fd6'], ['#ff9ed2', '#e0559c'], ['#ffd36b', '#f39c12']]; back.push(`<div class="lx-layer" style="--bh:${bh}px"><div class="lx-bfly">${cs.map(([a1, a2], i) => butterfly(a1, a2).replace('<svg ', `<svg style="--y:${(8 + r() * Math.max(10, bh - 34)).toFixed(0)}px;--d:${f1(8 + r() * 5)}s;--dl:-${f1(i * 3.4)}s" `)).join('')}</div></div>`); break; }
         case 'clouds': { const r = rng(seed + 6); back.push(`<div class="lx-layer" style="--bh:${bh}px"><div class="lx-clouds"></div><div class="lx-clouds2">${[0, 1, 2, 3].map((i) => CLOUD.replace('<svg ', `<svg style="--y:${(r() * Math.max(6, bh - 30)).toFixed(0)}px;--w:${(42 + r() * 40).toFixed(0)}px;--o:${(0.55 + r() * 0.4).toFixed(2)};--d:${f1(16 + r() * 14)}s;--dl:-${f1(i * 6 + r() * 4)}s" `)).join('')}</div></div>`); break; }
         case 'lightning': back.push(`<div class="lx-layer" style="--bh:${bh}px"><div class="lx-storm"><div class="fl"></div>${BOLT(66)}${BOLT(18).replace('style="', 'style="--dl:-2.6s;')}</div></div>`); break;
@@ -459,7 +461,7 @@
       if (NAME_CLASS[pick.name.id]) n.classList.add(NAME_CLASS[pick.name.id]);
       else {
         if (getComputedStyle(n).position === 'static') n.style.position = 'relative';
-        n.insertAdjacentHTML('beforeend', [[-14, -4, 0], [100, -8, 0.5], [92, 70, 1]].map(([x, y, d]) => `<span class="lx-spark" style="left:${x}%;top:${y}%;--dl:${d}s">${SPARK}</span>`).join(''));
+        n.insertAdjacentHTML('beforeend', [[-22, 4, 0], [104, -26, 0.5], [106, 62, 1], [-14, 70, 1.3]].map(([x, y, d]) => `<span class="lx-spark" style="left:${x}%;top:${y}%;--dl:${d}s">${SPARK}</span>`).join(''));
       }
     }
   }

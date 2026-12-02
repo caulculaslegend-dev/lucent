@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try { if (window.parent !== window && window.parent.__VCLOCK) window.parent.__VCLOCK.adopt(window); } catch (e) { /* not recording */ }</script>
 <script>
   // Serves every unknown address on the site. /u/<username> shows that person's whole Lucent desktop.
   (function () { var p = location.pathname, i = p.indexOf('/u/'); var b = i >= 0 ? p.slice(0, i + 1) : (p.indexOf('/lucent/') === 0 ? '/lucent/' : '/'); document.write('<base href="' + b + '">'); })();
@@ -135,7 +136,7 @@ body.peek .shade{opacity:.25}
 <div class="top" id="top" hidden><button class="btn" id="peek" type="button">Hide card</button><a class="btn main" href="./#download">Get Lucent</a></div>
 <div class="msg" id="msg" hidden></div>
 <script src="assets/widgets.js?v=240"></script>
-<script src="assets/accessories.js?v=250"></script>
+<script src="assets/accessories.js?v=252"></script>
 <script>
 (async function () {
   const $ = (s) => document.querySelector(s);
@@ -228,7 +229,7 @@ body.peek .shade{opacity:.25}
   const BADGES = { verified: '✔️', developer: '💻', gamer: '🎮', artist: '🎨', music: '🎧', early: '🌟', premium: '💎', owner: '👑', bughunter: '🐛', og: '🔥', creator: '📹', night: '🌙' };
   $('#badges').innerHTML = (Array.isArray(st.badges) ? st.badges : []).filter((b) => BADGES[b]).map((b) => `<span>${BADGES[b]}</span>`).join('');
   if (st.location) { $('#loc').textContent = `📍 ${st.location}`; $('#loc').hidden = false; }
-  const LABEL = { discord: 'Discord', youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', github: 'GitHub', twitch: 'Twitch', spotify: 'Spotify', roblox: 'Roblox', steam: 'Steam', soundcloud: 'SoundCloud', kofi: 'Ko-fi', website: 'Website', email: 'Email' };
+  const LABEL = { discord: 'Discord', youtube: 'YouTube', tiktok: 'TikTok', instagram: 'Instagram', x: 'X', github: 'GitHub', twitch: 'Twitch', spotify: 'Spotify', roblox: 'Roblox', gunslol: 'guns.lol', steam: 'Steam', soundcloud: 'SoundCloud', kofi: 'Ko-fi', website: 'Website', email: 'Email' };
   $('#links').innerHTML = (Array.isArray(st.links) ? st.links : []).filter((l) => l && l.url && LABEL[l.type]).slice(0, 10).map((l) => {
     const href = l.type === 'email' ? (/^[^@\s]+@[^@\s]+$/.test(l.url) ? `mailto:${l.url}` : '') : (/^https?:\/\//i.test(l.url) ? l.url : (/^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(l.url) ? `https://${l.url}` : ''));
     return href ? `<a href="${esc(href)}" target="_blank" rel="noopener nofollow">${esc(LABEL[l.type])}</a>` : '';

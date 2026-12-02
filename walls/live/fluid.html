@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fluid · Lucent live wallpaper</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+</head><body><canvas></canvas>
+<!-- WebGL Fluid Simulation by Pavel Dobryakov (MIT): https://github.com/PavelDoGreat/WebGL-Fluid-Simulation — licence in fluid/LICENSE.
+     Lucent's copy leaves out the original page's promo, analytics and settings panel, stirs on hover and can be paused. -->
+<script src="bridge.js"></script>
+<script>window.LucentLive && (window.LucentLive.run = function () { window.parent !== window && window.parent.postMessage({ lucent: 'ready' }, '*'); });</script>
+<script src="fluid/fluid.js"></script>
+<script>LucentLive.run();</script>
+</body></html>

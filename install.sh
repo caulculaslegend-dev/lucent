@@ -23,9 +23,15 @@ echo "Downloading Lucent for $KIND…"
 curl -fL --progress-bar -o "$TMP/Lucent.dmg" "$URL"
 
 echo "Installing…"
+mkdir -p "$MNT"
 hdiutil attach "$TMP/Lucent.dmg" -nobrowse -readonly -noautoopen -mountpoint "$MNT" -quiet
 if [ ! -d "$MNT/Lucent.app" ]; then echo "The download didn't contain Lucent.app. Try again in a minute."; exit 1; fi
-if pgrep -x Lucent >/dev/null 2>&1; then osascript -e 'tell application "Lucent" to quit' >/dev/null 2>&1 || true; sleep 2; fi
+# Quit Lucent if it's running, so the new version is the one that opens.
+if pgrep -f "Lucent.app/Contents/MacOS/" >/dev/null 2>&1; then
+  osascript -e 'if application id "app.lucent.desktop" is running then tell application id "app.lucent.desktop" to quit' >/dev/null 2>&1 || true
+  for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -f "Lucent.app/Contents/MacOS/" >/dev/null 2>&1 || break; sleep 1; done
+  pkill -f "Lucent.app/Contents/MacOS/" >/dev/null 2>&1 || true
+fi
 
 DEST="/Applications"
 if [ ! -w "$DEST" ]; then DEST="$HOME/Applications"; mkdir -p "$DEST"; fi

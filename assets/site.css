@@ -577,7 +577,9 @@ footer .credits b { color: rgba(255, 255, 255, .8); font-weight: 600; }
 .ld-card:hover { transform: translateY(-4px); box-shadow: 0 40px 70px -30px rgba(30,28,60,.6); }
 .ld-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,10,.55), rgba(5,5,10,.2) 40%, rgba(5,5,10,.92)); }
 .ld-top { position: absolute; left: 20px; top: 18px; right: 20px; display: flex; justify-content: space-between; align-items: baseline; color: #fff; }
+.ld-brand { display: flex; align-items: center; gap: 8px; }
 .ld-top span { font-size: 14px; font-weight: 700; }
+.ld-logo { width: 22px; height: 22px; object-fit: contain; display: block; filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
 .ld-top small { font-size: 11px; color: rgba(255,255,255,.55); }
 .ld-body { position: absolute; left: 20px; right: 20px; bottom: 20px; color: #fff; }
 .ld-body b { color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.55); display: block; font-size: clamp(22px,2.2vw,30px); line-height: 1.05; letter-spacing: -.03em; }

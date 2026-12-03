@@ -4,7 +4,7 @@ LUCENT WEBSITE
 Everything in this folder goes in the root of the GitHub repository
 caulculaslegend-dev/lucent, and GitHub Pages serves it at:
 
-    https://caulculaslegend-dev.github.io/lucent/
+    https://downloadlucent.vercel.app/
 
 index.html   the main site (download buttons, video, features, install steps, FAQ)
 404.html     GitHub Pages shows this for any unknown address. It turns

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Lucent installer for macOS.
-#   curl -fsSL https://caulculaslegend-dev.github.io/lucent/install.sh | bash
+#   curl -fsSL https://downloadlucent.vercel.app/install.sh | bash
 #
 # Downloads the newest Lucent for your Mac (Apple silicon or Intel) from Lucent's GitHub releases,
 # puts it in Applications and opens it. Files fetched with curl aren't quarantined, so macOS doesn't

@@ -26,7 +26,8 @@
 
   // ---------------------------------------------------------------- which computer is this?
   const FILES = { mac: 'Lucent-mac-apple-silicon.dmg', intel: 'Lucent-mac-intel.dmg', win: 'Lucent-windows-setup.exe' };
-  const fileUrl = (kind) => `https://github.com/${repo}/releases/latest/download/${FILES[kind]}`;
+  const verTag = String(window.LUCENT_VERSION || '').trim().replace(/^v/, '');
+  const fileUrl = (kind) => `https://github.com/${repo}/releases/${verTag ? 'download/v' + verTag : 'latest/download'}/${FILES[kind]}`;
   const ua = navigator.userAgent;
   const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
   const phone = /iPhone|iPad|Android|Mobile/i.test(ua) || (/Mac/.test(plat) && navigator.maxTouchPoints > 1);
@@ -55,7 +56,7 @@
   }).catch(() => {});
 
   // ---------------------------------------------------------------- the one-line installer
-  const base = /^https?:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? `${location.origin}${location.pathname.replace(/[^/]*$/, '')}` : 'https://caulculaslegend-dev.github.io/lucent/';
+  const base = /^https?:/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? `${location.origin}${location.pathname.replace(/[^/]*$/, '')}` : 'https://downloadlucent.vercel.app/';
   const CMD = `curl -fsSL ${base}install.sh | bash`;
   if ($('#cmdText')) $('#cmdText').textContent = CMD;
   async function copy(text, btn) {
@@ -142,7 +143,7 @@
 
   // ---------------------------------------------------------------- try on accessories
   const ACC = window.LucentAccessories;
-  const PRICE = { lights: 199, tree: 199, santa: 149, presents: 149, wreath: 199, snow: 149, antlers: 149, snowglobe: 249, icicles: 149, baubles: 149, gingerbread: 99, mistletoe: 99, frost: 149, holly: 99, candy: 149, bow: 149, bunny: 149, catears: 99, flowercrown: 199, hearts: 99, butterflies: 199, clouds: 149, y2k: 149, sakura: 149, rgb: 199, headset: 199, fire: 249, glitch: 199, lightning: 199, coderain: 199, orbit: 149, neon: 149, crown: 199, halo: 149, goldname: 199, rainbowname: 149, aurora: 199, stars: 99, pumpkin: 149, bats: 99, sparkle: 0 };
+  const PRICE = { auroraglass: 299, emberframe: 299, pixelbloom: 249, laceframe: 249, crtframe: 249, chromeframe: 299, plasma: 199, fireflies: 149, confetti: 149, bubbles: 149, vinyl: 199, pixelheart: 149, chrome: 199, holo: 199, wings: 249, lights: 199, tree: 199, santa: 149, presents: 149, wreath: 199, snow: 149, antlers: 149, snowglobe: 249, icicles: 149, baubles: 149, gingerbread: 99, mistletoe: 99, frost: 149, holly: 99, candy: 149, bow: 149, bunny: 149, catears: 99, flowercrown: 199, hearts: 99, butterflies: 199, clouds: 149, y2k: 149, sakura: 149, rgb: 199, headset: 199, fire: 249, glitch: 199, lightning: 199, coderain: 199, orbit: 149, neon: 149, crown: 199, halo: 149, goldname: 199, rainbowname: 149, aurora: 199, stars: 99, pumpkin: 149, bats: 99, sparkle: 0 };
   const money = (c) => (!c ? 'Free' : new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(c / 100));
   if (ACC && $('#items')) {
     const card = $('#tryCard'); let set = new Date().getMonth() === 11 ? 'christmas' : 'cute'; let wearing = []; let touched = false;

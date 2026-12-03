@@ -49,6 +49,21 @@
     { id: 'rainbowname', name: 'Rainbow name', slot: 'name', set: 'classic', blurb: 'Your name in slowly moving rainbow colours' },
     { id: 'aurora', name: 'Aurora banner', slot: 'banner', set: 'classic', blurb: 'Northern lights rolling over your banner' },
     { id: 'stars', name: 'Starfield', slot: 'fx', set: 'classic', blurb: 'Tiny stars twinkling behind everything' },
+    { id: 'confetti', name: 'Confetti', slot: 'fx', set: 'classic', blurb: 'A shower of confetti that never stops' },
+    { id: 'bubbles', name: 'Bubbles', slot: 'fx', set: 'cute', blurb: 'Soft bubbles drifting up your card' },
+    { id: 'vinyl', name: 'Vinyl', slot: 'corner', set: 'classic', blurb: 'A record spinning in the corner' },
+    { id: 'pixelheart', name: 'Pixel heart', slot: 'corner', set: 'gamer', blurb: 'An 8-bit heart that beats' },
+    { id: 'chrome', name: 'Chrome name', slot: 'name', set: 'classic', blurb: 'Your name in liquid chrome' },
+    { id: 'holo', name: 'Holo name', slot: 'name', set: 'gamer', blurb: 'A holographic name that shifts colour' },
+    { id: 'wings', name: 'Chrome wings', slot: 'head', set: 'classic', blurb: 'A pair of chrome wings behind your picture' },
+    { id: 'plasma', name: 'Plasma banner', slot: 'banner', set: 'gamer', blurb: 'A slow plasma haze behind your name' },
+    { id: 'fireflies', name: 'Fireflies', slot: 'fx', set: 'classic', blurb: 'Warm little lights drifting around your card' },
+    { id: 'auroraglass', name: 'Aurora glass', slot: 'frame', set: 'classic', blurb: 'Frosted glass with a moving aurora rim' },
+    { id: 'emberframe', name: 'Ember frame', slot: 'frame', set: 'gamer', blurb: 'A burning rim and embers along the bottom' },
+    { id: 'pixelbloom', name: 'Pixel bloom', slot: 'frame', set: 'cute', blurb: 'A pixel-art border with drifting pixels' },
+    { id: 'laceframe', name: 'Soft lace', slot: 'frame', set: 'cute', blurb: 'A lace border, a bow and floating hearts' },
+    { id: 'crtframe', name: 'CRT', slot: 'frame', set: 'gamer', blurb: 'Scanlines, a green glow and a CRT edge' },
+    { id: 'chromeframe', name: 'Liquid chrome', slot: 'frame', set: 'classic', blurb: 'A spinning chrome rim with a mirror shine' },
     // Halloween
     { id: 'pumpkin', name: 'Jack-o’-lantern', slot: 'corner', set: 'halloween', blurb: 'A glowing pumpkin in the corner' },
     { id: 'bats', name: 'Night bats', slot: 'banner', set: 'halloween', blurb: 'Bats flitting across your banner' },
@@ -220,9 +235,83 @@
 @keyframes lxGold{from{background-position:220% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.lx-layer *,.lx-over,.lx-over *,.lx-head,.lx-head *,.lx-ring,.lx-ring *,.lx-spark,[class*="lx-nm-"]{animation:none!important}}
 `;
+
+  // 2.5.2 accessory finish. A softer, glossier, more dimensional look across the whole collection.
+  // Frost and Wreath are deliberately left alone — they keep the exact classic treatment people know.
+  const POLISH = `
+.lx-head svg{filter:drop-shadow(0 7px 12px rgba(0,0,0,.5)) saturate(1.12)}
+.lx-lights .b{filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 10px currentColor)}
+.lx-lights svg{filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+.lx-snow i{background:radial-gradient(circle at 35% 30%,#fff,#dfefff 65%,#b9dcff);box-shadow:0 0 7px rgba(210,235,255,.95)}
+.lx-sakura i{background:linear-gradient(140deg,#ffe3ee,#ff9dc4 55%,#f26ea6);box-shadow:0 2px 6px rgba(242,110,166,.35)}
+.lx-hearts i{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 65%,transparent))}
+.lx-y2k svg{filter:drop-shadow(0 0 5px rgba(200,225,255,1)) drop-shadow(0 0 14px rgba(140,190,255,.7))}
+.lx-tree{filter:drop-shadow(0 8px 18px rgba(0,0,0,.5)) drop-shadow(0 0 16px rgba(80,220,140,.2))}
+.lx-tree .tw{filter:drop-shadow(0 0 5px currentColor)}
+.lx-presents .hop{filter:drop-shadow(0 0 5px rgba(255,190,90,.5))}
+.lx-ginger{filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
+.lx-pumpkin{filter:drop-shadow(0 8px 22px rgba(255,140,0,.6))}
+.lx-pumpkin .glow{filter:drop-shadow(0 0 8px #ffb347)}
+.lx-icicles svg{filter:drop-shadow(0 2px 6px rgba(200,235,255,.55))}
+.lx-baubles b{box-shadow:0 4px 12px rgba(0,0,0,.45),inset -3px -4px 8px rgba(0,0,0,.28),inset 2px 2px 5px rgba(255,255,255,.6)}
+.lx-mistle{filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.lx-candy{padding:6px;background:repeating-linear-gradient(48deg,#e11d2e 0 8px,#fff 8px 16px);box-shadow:inset 0 0 14px rgba(0,0,0,.25);animation:lxCandy 2.4s linear infinite}
+.lx-neon{background:conic-gradient(from var(--lxa,0deg),var(--acc,#8b7bff),#ff5fb8,#5ef0ff,#a6ff8a,var(--acc,#8b7bff));filter:drop-shadow(0 0 10px color-mix(in srgb,var(--acc,#8b7bff) 80%,transparent));animation-duration:5s}
+.lx-flames{filter:drop-shadow(0 0 10px rgba(255,110,20,.55))}
+.lx-fireglow{box-shadow:inset 0 -30px 44px -20px rgba(255,110,0,.8),inset 0 0 22px rgba(255,80,0,.25),inset 0 0 0 1.5px rgba(255,150,50,.55)}
+.lx-aurora{background:linear-gradient(112deg,transparent 6%,rgba(52,255,190,.62) 24%,rgba(90,190,255,.5) 42%,rgba(180,140,255,.62) 60%,rgba(255,120,220,.35) 74%,transparent 92%);background-size:260% 100%;filter:blur(7px) saturate(1.25);animation-duration:7.5s}
+.lx-clouds{background:linear-gradient(120deg,rgba(255,190,220,.55),rgba(198,180,255,.48),rgba(150,220,255,.55));filter:saturate(1.15)}
+.lx-clouds2 svg{filter:drop-shadow(0 3px 10px rgba(255,255,255,.55))}
+.lx-storm{background:linear-gradient(rgba(14,18,40,.58),rgba(24,30,58,.2))}
+.lx-rain span{filter:drop-shadow(0 0 4px rgba(61,255,138,.8)) brightness(1.15)}
+.lx-bfly svg{filter:drop-shadow(0 0 6px rgba(255,190,240,.5))}
+.lx-bats svg{filter:drop-shadow(0 0 6px rgba(150,120,255,.4))}
+.lx-crown .gem{filter:drop-shadow(0 0 4px currentColor)}
+.lx-halo .gl{filter:drop-shadow(0 0 8px rgba(255,235,170,.85))}
+.lx-rgb{background:conic-gradient(from var(--lxa,0deg),#ff2d6f,#ffb02e,#5cff8a,#28e0ff,#8a6bff,#ff4fd8,#ff2d6f);filter:drop-shadow(0 0 10px rgba(150,120,255,.6));animation-duration:3.2s}
+.lx-rgb.blur{filter:blur(calc(9px * var(--u,1)));opacity:.85}
+.lx-orbit .sp,.lx-orbit .sp2{filter:drop-shadow(0 0 4px rgba(160,200,255,.7))}
+.lx-globe{box-shadow:inset 0 0 24px rgba(180,220,255,.32)}
+.lx-spark{filter:drop-shadow(0 0 6px rgba(255,245,200,.9))}
+.lx-nm-rainbow{background:linear-gradient(90deg,#ff4d6d,#ffb84d,#7dff9b,#48d5ff,#a98bff,#ff6cc7,#ff4d6d)!important}
+.lx-nm-gold{background:linear-gradient(100deg,#8a5b06 0%,#f4cf62 22%,#fffbe0 34%,#f4cf62 46%,#8a5b06 68%,#f4cf62 100%)!important;filter:drop-shadow(0 0 8px rgba(255,205,75,.45))!important}
+
+.lx-confetti i{position:absolute;top:-12%;left:var(--x);width:calc(5px * var(--u,1));height:calc(9px * var(--u,1));background:var(--c);border-radius:1px;opacity:.95;animation:lxConfetti var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes lxConfetti{to{transform:translate(var(--dx),110vh) rotate(720deg)}}
+.lx-bubbles i{position:absolute;bottom:-10%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;border:1px solid rgba(255,255,255,.75);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9),rgba(160,220,255,.18) 55%,transparent 70%);box-shadow:0 0 8px rgba(160,220,255,.35);animation:lxBubble var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes lxBubble{to{transform:translate(var(--dx),-115vh) scale(1.15);opacity:0}}
+.lx-vinyl{position:absolute;right:calc(12px * var(--u));bottom:calc(10px * var(--u));width:calc(62px * var(--u));height:calc(62px * var(--u));animation:lxRotate 7s linear infinite;filter:drop-shadow(0 5px 10px rgba(0,0,0,.5))}
+@keyframes lxRotate{to{transform:rotate(360deg)}}
+.lx-pixelheart{position:absolute;right:calc(12px * var(--u));top:calc(10px * var(--u));width:calc(36px * var(--u));height:calc(32px * var(--u));animation:lxBeat 1.6s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,45,110,.7))}
+@keyframes lxBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.18)}28%{transform:scale(1)}42%{transform:scale(1.12)}}
+.lx-head.lx-wings{z-index:6}
+.lx-wings{filter:drop-shadow(0 7px 16px rgba(0,0,0,.55)) saturate(1.05);opacity:.96}
+.lx-nm-chrome{background:linear-gradient(180deg,#f8fbff 0%,#c9d6ee 30%,#6c7894 48%,#eef6ff 58%,#ffffff 72%,#95a6c4 100%)!important;background-size:100% 200%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 1px 0 rgba(255,255,255,.65)) drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.lx-nm-holo{background:linear-gradient(100deg,#ff5fb8,#ffd36b,#5ef0ff,#a6ff8a,#a98bff,#ff5fb8)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;animation:lxRainbow 3.2s linear infinite!important;filter:drop-shadow(0 0 10px rgba(120,220,255,.45))}
+
+.lx-plasma{position:absolute;inset:0;background:radial-gradient(circle at 22% 30%,rgba(255,0,180,.5),transparent 45%),radial-gradient(circle at 78% 70%,rgba(0,220,255,.45),transparent 45%),radial-gradient(circle at 60% 20%,rgba(140,80,255,.5),transparent 50%);filter:blur(10px) saturate(1.3);mix-blend-mode:screen;animation:lxPlasma 8s ease-in-out infinite alternate}
+@keyframes lxPlasma{to{transform:scale(1.28) rotate(8deg);filter:blur(16px) hue-rotate(38deg)}}
+.lx-fireflies i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#ffe9a3;box-shadow:0 0 8px #ffd36b;animation:lxFly var(--d) ease-in-out infinite alternate;animation-delay:var(--dl);opacity:.9}
+@keyframes lxFly{to{transform:translate(var(--dx),var(--dy));opacity:.25}}
+
+.lx-pack{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:9;overflow:hidden}
+.lx-auroraglass{background:linear-gradient(145deg,rgba(120,255,235,.035),rgba(130,90,255,.045));box-shadow:inset 0 0 0 1.5px rgba(180,255,255,.65),inset 0 0 0 5px rgba(90,180,255,.10),inset 0 0 34px rgba(90,255,230,.12)}
+.lx-auroraglass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--lxa,0deg),#5ef0ff,#a6ff8a,#ff9de2,#7c5cff,#5ef0ff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lxSpin 7s linear infinite;opacity:.85}
+.lx-emberframe{box-shadow:inset 0 -34px 55px -18px rgba(255,80,0,.62),inset 0 0 0 1.5px rgba(255,140,40,.8),inset 0 0 24px rgba(255,90,0,.2)}
+.lx-emberframe::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--lxa,0deg),#ff3b00,#ffb347,#ff5e00,#7a1c00,#ff3b00);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lxSpin 4s linear infinite;opacity:.9}
+.lx-pixelbloom{box-shadow:inset 0 0 0 3px #ff9ed2,inset 0 0 0 6px #7c5cff,inset 0 0 0 9px #5ef0ff,inset 0 0 0 11px #1a1030,0 0 22px rgba(255,120,220,.4)}
+.lx-pixelbloom::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 4px,transparent 4px 8px),repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 4px,transparent 4px 8px);mix-blend-mode:screen;opacity:.6}
+.lx-laceframe{border:7px double rgba(255,246,250,.88);box-shadow:inset 0 0 0 2px rgba(255,180,210,.8),inset 0 0 0 5px rgba(255,255,255,.18),inset 0 0 28px rgba(255,150,200,.22),0 0 24px rgba(255,150,200,.25)}
+.lx-laceframe::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-radial-gradient(circle at 0 0,rgba(255,255,255,.12) 0 3px,transparent 3px 9px);opacity:.55}
+.lx-lace-bow{position:absolute;left:50%;top:-26px;translate:-50% 0;width:76px;display:block;filter:drop-shadow(0 5px 10px rgba(0,0,0,.35))}
+.lx-crtframe{background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 2px rgba(80,255,170,.55),inset 0 0 36px rgba(0,255,150,.2),inset 0 0 90px rgba(0,255,150,.08)}
+.lx-crtframe::after{content:"";position:absolute;left:0;right:0;height:34%;background:linear-gradient(180deg,transparent,rgba(120,255,190,.12),transparent);animation:lxScan 3.4s linear infinite}
+@keyframes lxScan{0%{top:-35%}100%{top:105%}}
+.lx-chromeframe{padding:3px;background:conic-gradient(from var(--lxa,0deg),#fff,#6c7894,#eef6ff,#95a6c4,#fff,#5f6b85,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lxSpin 5.5s linear infinite;filter:drop-shadow(0 0 8px rgba(210,230,255,.55))}
+`;
   function ensureCSS(doc) {
     if (doc.getElementById('lx-css')) return;
-    const s = doc.createElement('style'); s.id = 'lx-css'; s.textContent = CSS; doc.head.appendChild(s);
+    const s = doc.createElement('style'); s.id = 'lx-css'; s.textContent = CSS + POLISH; doc.head.appendChild(s);
   }
 
   // Seeded random, so the same card always looks the same.
@@ -244,11 +333,14 @@
     return `<div class="lx-lights"><svg viewBox="0 0 400 46" preserveAspectRatio="none"><path d="${wire}" fill="none" stroke="#2c3a2c" stroke-width="1.6"/>${bulbs.join('')}</svg></div>`;
   }
   function particles(kind, seed) {
-    const r = rng(seed); const n = { stars: 34, snow: 40, sakura: 18, hearts: 14 }[kind] || 18; let h = '';
+    const r = rng(seed); const n = { stars: 34, snow: 40, sakura: 18, hearts: 14, confetti: 34, bubbles: 22, fireflies: 18 }[kind] || 18; let h = '';
     const hc = ['#ff4d8d', '#ff8fb8', '#ff2e63', '#ffc2d6', '#ff6fa5'];
     for (let i = 0; i < n; i++) {
       if (kind === 'stars') h += `<i style="--x:${f1(r() * 100)}%;--y:${f1(r() * 100)}%;--s:${f1(1 + r() * 2)}px;--d:${f1(1.6 + r() * 3)}s;--dl:-${f1(r() * 4)}s"></i>`;
       else if (kind === 'hearts') h += `<i style="--x:${f1(4 + r() * 88)}%;--s:${f1(8 + r() * 10)}px;--c:${hc[i % hc.length]};--d:${f1(5 + r() * 4)}s;--dl:-${f1(r() * 9)}s;--dx:${((r() - 0.5) * 40).toFixed(0)}px"></i>`;
+      else if (kind === 'confetti') { const cc = ['#ff4d6d','#ffd166','#4cc9f0','#a6ff8a','#c9a8ff','#ff9ed2']; h += `<i style="--x:${f1(r() * 100)}%;--c:${cc[i % cc.length]};--d:${f1(3.5 + r() * 4)}s;--dl:-${f1(r() * 8)}s;--dx:${((r() - 0.5) * 100).toFixed(0)}px"></i>`; }
+      else if (kind === 'bubbles') h += `<i style="--x:${f1(r() * 100)}%;--s:${f1(5 + r() * 16)}px;--d:${f1(6 + r() * 7)}s;--dl:-${f1(r() * 10)}s;--dx:${((r() - 0.5) * 40).toFixed(0)}px"></i>`;
+      else if (kind === 'fireflies') h += `<i style="--x:${f1(r() * 100)}%;--y:${f1(r() * 100)}%;--s:${f1(2 + r() * 3)}px;--d:${f1(4 + r() * 4)}s;--dl:-${f1(r() * 8)}s;--dx:${((r() - 0.5) * 50).toFixed(0)}px;--dy:${((r() - 0.5) * 50).toFixed(0)}px"></i>`;
       else h += `<i style="left:${f1(r() * 100)}%;--s:${f1(kind === 'snow' ? 2 + r() * 4 : 6 + r() * 6)}px;--d:${f1(kind === 'snow' ? 6 + r() * 7 : 7 + r() * 6)}s;--dl:-${f1(r() * 12)}s;--dx:${((r() - 0.5) * 60).toFixed(0)}px"></i>`;
     }
     return `<div class="lx-layer fx lx-${kind}">${h}${kind === 'snow' ? '<svg class="lx-snowcap" viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M0 0H400V7c-14 6-24-2-38 3s-22 7-36 1-26 5-40 2-20-6-36-1-26 6-40 1-22-4-38 1-24 6-40 2-22-6-38-1-24 5-40 1-20-5-34-1V0Z" fill="#fff" opacity=".95"/></svg>' : ''}</div>`;
@@ -365,6 +457,9 @@
     return `<div class="lx-globe">${flakes}</div>${glass}`;
   }
   const ORBIT = '<svg class="lx-orbit" viewBox="0 0 100 100" style="overflow:visible"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(190,205,255,.55)" stroke-width="1.1" stroke-dasharray="2.5 2.5"/><circle cx="50" cy="50" r="36" fill="none" stroke="rgba(190,205,255,.3)" stroke-width=".8" stroke-dasharray="1 2.5"/><g class="sp"><circle cx="94" cy="50" r="6.4" fill="#ffb86b"/><circle cx="92" cy="48" r="2" fill="#fff" opacity=".45"/><ellipse cx="94" cy="50" rx="8.5" ry="2.6" fill="none" stroke="#ffe0b3" stroke-width="1.2" transform="rotate(-24 94 50)"/><circle cx="6" cy="50" r="4.4" fill="#7ad7ff"/><circle cx="5" cy="49" r="1.1" fill="#fff" opacity=".6"/></g><g class="sp2"><circle cx="50" cy="14" r="2.4" fill="#f5f3ff"/><circle cx="50" cy="86" r="1.8" fill="#c9a8ff"/></g></svg>';
+  const VINYL = '<svg class="lx-vinyl" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#0a0a0d"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2a2a34" stroke-width="1"/><circle cx="50" cy="50" r="34" fill="none" stroke="#1c1c25" stroke-width="1"/><circle cx="50" cy="50" r="28" fill="none" stroke="#2a2a34" stroke-width="1"/><circle cx="50" cy="50" r="22" fill="none" stroke="#1c1c25" stroke-width="1"/><circle cx="50" cy="50" r="15" fill="#ff5fb8"/><circle cx="50" cy="50" r="3.2" fill="#0a0a0d"/><path d="M50 8a42 42 0 0 1 30 12" fill="none" stroke="#fff" stroke-width="2" opacity=".18" stroke-linecap="round"/></svg>';
+  const PIXEL = '<svg class="lx-pixelheart" viewBox="0 0 36 32"><path d="M6 2h6v4h4V2h6v4h6v4h4v8h-4v4h-4v4h-4v4h-4v-4H8v-4H4v-4H2V6h4Z" fill="#ff2d6e"/><path d="M8 6h4v4H8Zm16 0h4v4h-4ZM10 10h4v4h-4Zm12 0h4v4h-4Z" fill="#ff8fb8" opacity=".8"/><path d="M6 2h6v4h4V2h6v4h6" fill="none" stroke="#ffd0e2" stroke-width="1.2" opacity=".7"/></svg>';
+  const WINGS = '<svg class="lx-wings" viewBox="0 0 200 100"><defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c7d6f2"/><stop offset=".7" stop-color="#7c8bab"/><stop offset="1" stop-color="#eef5ff"/></linearGradient></defs><path d="M100 62C76 22 36 4 4 14c16 8 28 20 32 34-16-4-28 0-34 10 20 0 34 8 44 22 10 14 28 18 48 10Z" fill="url(#lw)" stroke="#8fa2c4" stroke-width="1.2"/><g fill="none" stroke="#8fa2c4" stroke-width="1" opacity=".7"><path d="M24 18c14 8 26 20 34 36M14 38c14 2 26 10 36 24M10 26c10 6 20 14 28 26"/></g><g transform="translate(200 0) scale(-1 1)"><path d="M100 62C76 22 36 4 4 14c16 8 28 20 32 34-16-4-28 0-34 10 20 0 34 8 44 22 10 14 28 18 48 10Z" fill="url(#lw)" stroke="#8fa2c4" stroke-width="1.2"/><g fill="none" stroke="#8fa2c4" stroke-width="1" opacity=".7"><path d="M24 18c14 8 26 20 34 36M14 38c14 2 26 10 36 24M10 26c10 6 20 14 28 26"/></g></g></svg>';
   const SPARK = '<svg viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z" fill="#fff6c9"/></svg>';
 
   // Head pieces are placed from the avatar: x/y/w are in avatar widths, r is a tilt in degrees.
@@ -377,6 +472,7 @@
     bow: { svg: () => BOW, x: 0.36, y: -0.34, w: 0.92, r: 14 },
     bunny: { svg: () => BUNNY, x: 0.02, y: -0.76, w: 0.96 },
     flowercrown: { svg: flowercrown, x: -0.1, y: -0.3, w: 1.2 },
+    wings: { svg: () => WINGS, x: -0.5, y: -0.02, w: 2.0 },
     headset: { svg: () => HEADSET, x: -0.2, y: -0.27, w: 1.4 }
   };
   // Rings sit centred on the avatar; s is their size in avatar widths.
@@ -386,7 +482,7 @@
     rgb: { html: () => '<div class="lx-rgb blur"></div><div class="lx-rgb"></div>', s: 1.12 },
     orbit: { html: () => ORBIT, s: 1.62 }
   };
-  const NAME_CLASS = { glitch: 'lx-nm-glitch', rainbowname: 'lx-nm-rainbow', goldname: 'lx-nm-gold' };
+  const NAME_CLASS = { glitch: 'lx-nm-glitch', rainbowname: 'lx-nm-rainbow', goldname: 'lx-nm-gold', chrome: 'lx-nm-chrome', holo: 'lx-nm-holo' };
 
   function bannerHeight(card) { const b = card.querySelector('.banner'); return b ? b.offsetHeight || 120 : 120; }
   function avatarBox(card, avatar) {
@@ -420,6 +516,16 @@
       switch (a.id) {
         case 'snow': case 'sakura': case 'stars': case 'hearts': back.push(particles(a.id, seed)); break;
         case 'y2k': back.push(y2k(seed)); break;
+        case 'confetti': case 'bubbles': case 'fireflies': back.push(particles(a.id, seed)); break;
+        case 'plasma': back.push(`<div class="lx-layer" style="--bh:${bh}px"><div class="lx-plasma"></div></div>`); break;
+        case 'auroraglass': back.push(`<div class="lx-layer" style="--bh:${bh}px"><div class="lx-aurora" style="opacity:.8"></div></div>`); over.push('<div class="lx-pack lx-auroraglass"></div>'); break;
+        case 'emberframe': back.push(flames(seed)); over.push('<div class="lx-pack lx-emberframe"></div>'); break;
+        case 'pixelbloom': back.push(particles('stars', seed + 4)); over.push('<div class="lx-pack lx-pixelbloom"></div>'); break;
+        case 'laceframe': back.push(particles('hearts', seed + 5)); over.push('<div class="lx-pack lx-laceframe"><span class="lx-lace-bow">' + BOW + '</span></div>'); break;
+        case 'crtframe': over.push('<div class="lx-pack lx-crtframe"></div>'); break;
+        case 'chromeframe': over.push('<div class="lx-pack lx-chromeframe"></div>'); break;
+        case 'vinyl': over.push(VINYL); break;
+        case 'pixelheart': over.push(PIXEL); break;
         case 'lights': over.push(lights(cw)); break;
         case 'icicles': back.push(icicles(cw, seed)); break;
         case 'baubles': over.push(baubles(seed)); break;

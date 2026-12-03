@@ -29,6 +29,18 @@
     { id: 'tide', name: 'Midnight tide', live: 'walls/live/tide.html', glow: '#1f6fd0' },
     { id: 'ripple', name: 'Violet ripple', live: 'walls/live/ripple.html', glow: '#8f7bff' },
     { id: 'contours', name: 'Contours', live: 'walls/live/contours.html', glow: '#4fb7a6' },
+    { id: 'game-elden', name: 'Erdtree', glow: '#d8b45a' },
+    { id: 'game-mc', name: 'Minecraft valley', glow: '#79b45b' },
+    { id: 'game-forza', name: 'Sakura drive', glow: '#ff8fb3' },
+    { id: 'game-gta', name: 'Vice City', glow: '#ff5fb8' },
+    { id: 'game-halo', name: 'Halo', glow: '#6aa8ff' },
+    { id: 'game-spider', name: 'Spider-Man', glow: '#ff3b5c' },
+    { id: 'game-rdr2', name: 'Red Dead', glow: '#d7834a' },
+    { id: 'game-pubg', name: 'Battlegrounds', glow: '#ffb347' },
+    { id: 'game-forza6', name: 'Neon drive', glow: '#5ef0ff' },
+    { id: 'game-mchive', name: 'Minecraft hive', glow: '#ffd34d' },
+    { id: 'game-gta5', name: 'Los Santos', glow: '#ff9d5c' },
+    { id: 'game-mctaiga', name: 'Minecraft taiga', glow: '#7fb3ff' },
     { id: 'scarlet-tree', name: 'Scarlet Tree', glow: '#ff8a3d' },
     { id: 'safe-landing', name: 'Safe Landing', glow: '#f2914c' },
     { id: 'nuvole-night', name: 'Nuvole at Night', glow: '#b83cc4' },
@@ -41,8 +53,8 @@
     { id: 'rainbow-ribbons', name: 'Rainbow Ribbons', glow: '#a2527d' }
   ].map((w) => ({ ...w, thumb: `walls/thumbs/${w.id}.webp?${V}`, image: w.live ? `walls/posters/${w.id}.webp?${V}` : `walls/stills/${w.id}.webp?${V}` }));
   const BY = Object.fromEntries(WALLS.map((w) => [w.id, w]));
-  const IC = (n) => `assets/dock2/${n}.svg?${V}`;
-  const DOCK = [['lucent', 'Lucent', 'assets/icon-256.png?v=240'], ['files', 'Files', IC('files')], ['browser', 'Browser', IC('browser')], ['chat', 'Messages', IC('chat')], ['music', 'Music', IC('music')], ['photos', 'Photos', IC('photos')], ['notes', 'Notes', IC('notes')], ['terminal', 'Terminal', IC('terminal')], ['games', 'Games', IC('games')], null, ['downloads', 'Downloads', IC('downloads')], ['trash', 'Trash', IC('trash')]];
+  const IC = (n) => `assets/dock2/${n}.png?${V}`;
+  const DOCK = [['lucent', 'Lucent', 'assets/icon-256.png?v=240'], ['files', 'Finder', IC('finder')], ['browser', 'Safari', IC('safari')], ['chat', 'Messages', IC('messages')], ['music', 'Music', IC('music')], ['photos', 'Photos', IC('photos')], ['notes', 'Notes', IC('notes')], ['terminal', 'Terminal', IC('terminal')], ['games', 'Games', IC('games')], null, ['downloads', 'Downloads', IC('downloads')], ['trash', 'Trash', IC('trash')]];
   const ICON = {
     play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>',
     pause: '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
@@ -509,7 +521,7 @@
   let termT = [];
   function termStop() { termT.forEach(clearTimeout); termT = []; }
   function buildTerminal(c) {
-    const CMD = 'curl -fsSL https://caulculaslegend-dev.github.io/lucent/install.sh | bash';
+    const CMD = 'curl -fsSL https://downloadlucent.vercel.app/install.sh | bash';
     c.innerHTML = `<div class="tm"><pre class="tm-out" aria-live="polite"></pre><div class="tm-foot"><button type="button" data-a="tmcopy">Copy the command</button><button type="button" data-a="tmrun">Run it again</button></div></div>`;
     const out = $('.tm-out', c);
     const line = (t, cls) => { const s2 = document.createElement('span'); if (cls) s2.className = cls; s2.textContent = t; out.appendChild(s2); out.appendChild(document.createTextNode('\n')); out.scrollTop = out.scrollHeight; return s2; };
@@ -667,7 +679,8 @@
   }
 
   // ------------------------------------------------------------------ go
-  setWall('halo', true);
+  const START = ['game-elden', 'game-mc', 'game-forza', 'game-gta', 'game-halo', 'game-spider', 'game-rdr2', 'game-pubg', 'game-forza6', 'game-mchive', 'game-gta5', 'game-mctaiga'];
+  setWall(START[Math.floor(Math.random() * START.length)], true);
   paintNotes();
   window.LucentMac = { setWall, setWallObj, unlock, lock, walls: WALLS, openWin, closeWin, toast, setIsland, appGo, musicAction, ensureMusic, vs, k: () => k, W, H, app: () => appFrame, win: (n) => open[n], current: () => current };
 })();

@@ -57,7 +57,7 @@
 
   // ---------------------------------------------------------------- sample videos for the YouTube tab
   const VIDS = [
-    { id: 'bbb', title: 'Big Buck Bunny · open movie (clip)', channel: 'Blender Foundation', length: '0:30', views: 'CC BY 3.0', thumb: abs('assets/clips/bbb.webp?v=251'), video: abs('assets/clips/bbb.mp4?v=251') },
+    { id: 'game', title: 'Fortnite night · game montage', channel: 'Lucent', length: '0:12', views: 'Spotify · 1080p', thumb: abs('assets/clips/youtube.webp?v=255'), video: abs('assets/clips/youtube.mp4?v=255') },
     ...['globe', 'net', 'lagoon', 'contours', 'rings', 'ripple', 'embers', 'halo'].map((id) => {
       const w = LIVE.find((x) => x.live === id);
       return { id: `loop-${id}`, title: `${w.title} · live loop`, channel: 'Lucent', length: '', live: false, views: 'Open source', thumb: w.thumb, page: w.page };
@@ -70,7 +70,7 @@
     sys24: false, platform: 'darwin', arch: 'arm64', demo: true, version: '2.5.2',
     settings: {
       accent: '#0a84ff', accent2: '#64d2ff', uiTheme: 'midnight', island: true, islandIdle: 'clock', launchAtLogin: true, pauseOnBattery: false,
-      pauseFullscreen: true, noise: 0, hideAnime: false, lowEffects: false, batterySpoof: { enabled: false, level: 82, charging: false }, mod: '',
+      pauseFullscreen: true, noise: 0, hideAnime: true, lowEffects: false, batterySpoof: { enabled: false, level: 82, charging: false }, mod: '',
       muteVideos: true, videoVolume: 0.4, fps: 60, rotateMinutes: 0, rotateFrom: 'favorites', setSystemWallpaper: false, hideDesktopIcons: false,
       widgetsOn: true, widgetsAllDisplays: false, effect: { type: 'none', density: 0.5, color: '#ffffff', cursor: true }, parallax: 0,
       pexelsKey: '', unsplashKey: '', shareBase: '', reduceMotion: false, sounds: false, soundPack: 'soft', soundVolume: 0.5, soundHover: false,

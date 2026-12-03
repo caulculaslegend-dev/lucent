@@ -191,11 +191,12 @@
   // Live wallpapers only run while the laptop is on screen.
   function setVisible(v) {
     if (v === visible) return; visible = v;
+    if (vidEl) { try { if (v) vidEl.play().catch(() => {}); else vidEl.pause(); } catch (e) {} }
     if (!liveFrame) return;
     if (v && liveFrame.src === 'about:blank') { liveFrame.classList.remove('ready'); liveFrame.src = liveFrame.dataset.src; }
     try { liveFrame.contentWindow.postMessage({ lucent: v ? 'play' : 'pause' }, '*'); } catch (e) { /* not loaded */ }
   }
-  if (window.IntersectionObserver) new IntersectionObserver((es) => setVisible(es[0].isIntersecting), { rootMargin: '80px' }).observe(screenEl);
+  if (window.IntersectionObserver) new IntersectionObserver((es) => setVisible(es[0].isIntersecting), { rootMargin: '0px 0px -35% 0px', threshold: 0.01 }).observe(screenEl);
   document.addEventListener('visibilitychange', () => setVisible(!document.hidden));
 
   // the row of thumbnails under the laptop

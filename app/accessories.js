@@ -7,77 +7,27 @@
 (function () {
   'use strict';
   const LIST = [
-    // Christmas
-    { id: 'lights', name: 'Fairy lights', slot: 'top', set: 'christmas', blurb: 'A string of twinkling lights across your card' },
-    { id: 'tree', name: 'Christmas tree', slot: 'corner', set: 'christmas', blurb: 'A little tree with blinking baubles and a star' },
-    { id: 'santa', name: 'Santa hat', slot: 'head', set: 'christmas', blurb: 'A fluffy red hat on your profile picture' },
-    { id: 'presents', name: 'Presents', slot: 'corner', set: 'christmas', blurb: 'A pile of gifts, one can’t sit still' },
-    { id: 'wreath', name: 'Wreath', slot: 'ring', set: 'christmas', blurb: 'Holly, berries and lights around your picture' },
-    { id: 'snow', name: 'Snowfall', slot: 'fx', set: 'christmas', blurb: 'Soft snow drifting down your card' },
-    { id: 'antlers', name: 'Reindeer antlers', slot: 'head', set: 'christmas', blurb: 'Antlers with a jingling bell' },
-    { id: 'snowglobe', name: 'Snow globe', slot: 'ring', set: 'christmas', blurb: 'Your picture inside a swirling snow globe' },
-    { id: 'icicles', name: 'Icicles', slot: 'top', set: 'christmas', blurb: 'Icicles along the top, dripping now and then' },
-    { id: 'baubles', name: 'Baubles', slot: 'top', set: 'christmas', blurb: 'Shiny ornaments swinging from your banner' },
-    { id: 'gingerbread', name: 'Gingerbread', slot: 'corner', set: 'christmas', blurb: 'A gingerbread friend who waves hello' },
-    { id: 'mistletoe', name: 'Mistletoe', slot: 'top', set: 'christmas', blurb: 'A sprig of mistletoe swaying above you' },
+    // The two originals stay exactly as they were.
     { id: 'frost', name: 'Frost', slot: 'frame', set: 'christmas', blurb: 'Frosty edges and slowly turning snowflakes' },
-    { id: 'holly', name: 'Holly', slot: 'corner', set: 'christmas', blurb: 'Holly and berries in the corners' },
-    { id: 'candy', name: 'Candy cane frame', slot: 'frame', set: 'christmas', blurb: 'Red and white stripes that slide around your card' },
-    // Cute & dreamy
-    { id: 'bow', name: 'Coquette bow', slot: 'head', set: 'cute', blurb: 'A pink satin bow with swaying ribbons' },
-    { id: 'bunny', name: 'Bunny ears', slot: 'head', set: 'cute', blurb: 'Soft ears, one of them twitches' },
-    { id: 'catears', name: 'Cat ears', slot: 'head', set: 'cute', blurb: 'Two pointy ears that flick now and then' },
-    { id: 'flowercrown', name: 'Flower crown', slot: 'head', set: 'cute', blurb: 'Daisies and blossoms resting on your head' },
-    { id: 'hearts', name: 'Floating hearts', slot: 'fx', set: 'cute', blurb: 'Little hearts floating up your card' },
-    { id: 'butterflies', name: 'Butterflies', slot: 'banner', set: 'cute', blurb: 'Butterflies fluttering across your banner' },
-    { id: 'clouds', name: 'Dreamy clouds', slot: 'banner', set: 'cute', blurb: 'Pastel sky and clouds drifting by' },
-    { id: 'y2k', name: 'Y2K stars', slot: 'fx', set: 'cute', blurb: 'Chrome stars that spin and sparkle' },
-    { id: 'sakura', name: 'Sakura petals', slot: 'fx', set: 'cute', blurb: 'Pink petals floating past' },
-    // Gamer
-    { id: 'rgb', name: 'RGB ring', slot: 'ring', set: 'gamer', blurb: 'A spinning rainbow ring, like your keyboard' },
-    { id: 'headset', name: 'Gamer headset', slot: 'head', set: 'gamer', blurb: 'Headphones with colour-cycling lights' },
-    { id: 'fire', name: 'On fire', slot: 'frame', set: 'gamer', blurb: 'Flames and embers along the bottom of your card' },
-    { id: 'glitch', name: 'Glitch name', slot: 'name', set: 'gamer', blurb: 'Your name glitches in red and cyan' },
-    { id: 'lightning', name: 'Thunderstorm', slot: 'banner', set: 'gamer', blurb: 'Lightning cracks across your banner' },
-    { id: 'coderain', name: 'Code rain', slot: 'banner', set: 'gamer', blurb: 'Green code pouring down your banner' },
-    { id: 'orbit', name: 'Orbit', slot: 'ring', set: 'gamer', blurb: 'Tiny planets circling your picture' },
-    { id: 'neon', name: 'Neon frame', slot: 'frame', set: 'gamer', blurb: 'A moving neon edge in your accent colour' },
-    // All year
-    { id: 'crown', name: 'Gold crown', slot: 'head', set: 'classic', blurb: 'A little gold crown with glinting gems' },
-    { id: 'halo', name: 'Halo', slot: 'head', set: 'classic', blurb: 'A glowing ring that floats above you' },
-    { id: 'goldname', name: 'Gold name', slot: 'name', set: 'classic', blurb: 'Your name in shimmering gold' },
-    { id: 'rainbowname', name: 'Rainbow name', slot: 'name', set: 'classic', blurb: 'Your name in slowly moving rainbow colours' },
-    { id: 'aurora', name: 'Aurora banner', slot: 'banner', set: 'classic', blurb: 'Northern lights rolling over your banner' },
-    { id: 'stars', name: 'Starfield', slot: 'fx', set: 'classic', blurb: 'Tiny stars twinkling behind everything' },
-    { id: 'confetti', name: 'Confetti', slot: 'fx', set: 'classic', blurb: 'A shower of confetti that never stops' },
-    { id: 'bubbles', name: 'Bubbles', slot: 'fx', set: 'cute', blurb: 'Soft bubbles drifting up your card' },
-    { id: 'vinyl', name: 'Vinyl', slot: 'corner', set: 'classic', blurb: 'A record spinning in the corner' },
-    { id: 'pixelheart', name: 'Pixel heart', slot: 'corner', set: 'gamer', blurb: 'An 8-bit heart that beats' },
-    { id: 'chrome', name: 'Chrome name', slot: 'name', set: 'classic', blurb: 'Your name in liquid chrome' },
-    { id: 'holo', name: 'Holo name', slot: 'name', set: 'gamer', blurb: 'A holographic name that shifts colour' },
-    { id: 'wings', name: 'Chrome wings', slot: 'head', set: 'classic', blurb: 'A pair of chrome wings behind your picture' },
-    { id: 'plasma', name: 'Plasma banner', slot: 'banner', set: 'gamer', blurb: 'A slow plasma haze behind your name' },
-    { id: 'fireflies', name: 'Fireflies', slot: 'fx', set: 'classic', blurb: 'Warm little lights drifting around your card' },
-    { id: 'auroraglass', name: 'Aurora glass', slot: 'frame', set: 'classic', blurb: 'Frosted glass with a moving aurora rim' },
-    { id: 'emberframe', name: 'Ember frame', slot: 'frame', set: 'gamer', blurb: 'A burning rim and embers along the bottom' },
-    { id: 'pixelbloom', name: 'Pixel bloom', slot: 'frame', set: 'cute', blurb: 'A pixel-art border with drifting pixels' },
-    { id: 'laceframe', name: 'Soft lace', slot: 'frame', set: 'cute', blurb: 'A lace border, a bow and floating hearts' },
-    { id: 'crtframe', name: 'CRT', slot: 'frame', set: 'gamer', blurb: 'Scanlines, a green glow and a CRT edge' },
-    { id: 'chromeframe', name: 'Liquid chrome', slot: 'frame', set: 'classic', blurb: 'A spinning chrome rim with a mirror shine' },
-    // Halloween
-    { id: 'pumpkin', name: 'Jack-o’-lantern', slot: 'corner', set: 'halloween', blurb: 'A glowing pumpkin in the corner' },
-    { id: 'bats', name: 'Night bats', slot: 'banner', set: 'halloween', blurb: 'Bats flitting across your banner' },
-    // Free
-    { id: 'sparkle', name: 'Sparkles', slot: 'name', set: 'free', blurb: 'Little sparkles around your name' }
+    { id: 'wreath', name: 'Wreath', slot: 'ring', set: 'christmas', blurb: 'Holly, berries and lights around your picture' },
+    // Remade 2.5.3 set: full-card frames.
+    { id: 'auroraglass', name: 'Aurora glass', slot: 'frame', set: 'frames', blurb: 'Frosted glass with a moving aurora rim' },
+    { id: 'emberframe', name: 'Ember frame', slot: 'frame', set: 'frames', blurb: 'A burning rim and embers along the bottom' },
+    { id: 'pixelbloom', name: 'Pixel bloom', slot: 'frame', set: 'frames', blurb: 'A pixel-art border with drifting pixels' },
+    { id: 'laceframe', name: 'Soft lace', slot: 'frame', set: 'frames', blurb: 'A lace border, a bow and floating hearts' },
+    { id: 'crtframe', name: 'CRT', slot: 'frame', set: 'frames', blurb: 'Scanlines, a green glow and a CRT edge' },
+    { id: 'chromeframe', name: 'Liquid chrome', slot: 'frame', set: 'frames', blurb: 'A spinning chrome rim with a mirror shine' },
+    // Remade effects.
+    { id: 'sakura', name: 'Sakura drift', slot: 'fx', set: 'effects', blurb: 'Pink petals floating past, slowly' },
+    { id: 'confetti', name: 'Confetti', slot: 'fx', set: 'effects', blurb: 'A shower of confetti that never stops' },
+    { id: 'fireflies', name: 'Fireflies', slot: 'fx', set: 'effects', blurb: 'Warm little lights drifting around your card' },
+    { id: 'vinyl', name: 'Vinyl', slot: 'corner', set: 'effects', blurb: 'A record spinning in the corner' }
   ];
   const BY = Object.fromEntries(LIST.map((a) => [a.id, a]));
   const SETS = [
-    ['christmas', 'Christmas', 'Lights, a tree, presents and snow for the holidays'],
-    ['cute', 'Cute & dreamy', 'Bows, bunny ears, butterflies and soft clouds'],
-    ['gamer', 'Gamer', 'RGB, flames, glitches and code rain'],
-    ['classic', 'All year', 'Crowns, halos and name effects'],
-    ['halloween', 'Halloween', 'Spooky extras for October'],
-    ['free', 'Free', 'Yours already']
+    ['christmas', 'Originals', 'The two classic looks, unchanged'],
+    ['frames', 'Frames', 'Six full-card borders with motion'],
+    ['effects', 'Effects', 'Petals, confetti, fireflies and vinyl']
   ];
 
   const MASK_RING = '-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);-webkit-mask-composite:xor';

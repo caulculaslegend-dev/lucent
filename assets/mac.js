@@ -166,7 +166,7 @@
       if (w.url && !w.image) layer.style.background = '#101014';
     } else if (w.video) {
       const v = document.createElement('video');
-      Object.assign(v, { src: (window.LUCENT_VIDEO_MAP && window.LUCENT_VIDEO_MAP(w.video)) || w.video, autoplay: true, loop: true, muted: true, playsInline: true }); v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      Object.assign(v, { src: (window.LUCENT_VIDEO_MAP && window.LUCENT_VIDEO_MAP(w.video)) || w.video, autoplay: visible, loop: true, muted: true, playsInline: true }); v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); if (!visible) v.pause();
       v.className = 'ready'; layer.appendChild(v); vidEl = v;
       v.play().catch(() => {});
     }

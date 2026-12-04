@@ -31,14 +31,17 @@ else
   FILE="Lucent-mac-intel.dmg"; KIND="Intel"
 fi
 URL="https://github.com/$REPO/releases/latest/download/$FILE"
+FALLBACK_URL="https://github.com/$REPO/releases/download/v2.5.3/$FILE"
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/lucent.XXXXXX")" || fail "Couldn't make a temporary folder."
 MNT="$TMP/volume"
 
 # ---- download
 say "Downloading Lucent for $KIND Macs…"
-curl -fL --retry 3 --retry-delay 2 --progress-bar -o "$TMP/Lucent.dmg" "$URL" \
-  || fail "The download didn't work. Check your internet connection and run the command again."
+if ! curl -fL --retry 3 --retry-delay 2 --progress-bar -o "$TMP/Lucent.dmg" "$URL"; then
+  curl -fL --retry 3 --retry-delay 2 --progress-bar -o "$TMP/Lucent.dmg" "$FALLBACK_URL" \
+    || fail "The download didn't work. Check your internet connection and run the command again."
+fi
 
 # ---- open the disk image
 mkdir -p "$MNT"
@@ -62,22 +65,31 @@ DEST="/Applications"
 TARGET="$DEST/Lucent.app"
 if [ -e "$TARGET" ]; then
   say "Replacing the Lucent in $DEST…"
-  # macOS can stop Terminal from changing apps (System Settings › Privacy & Security › App Management).
-  # Finder is always allowed to, so if moving it fails, ask Finder to put the old copy in the Bin.
-  if ! mv "$TARGET" "$TMP/Lucent-old.app" >/dev/null 2>&1; then
+  rm -rf "$TARGET" >/dev/null 2>&1 || mv "$TARGET" "$TMP/Lucent-old.app" >/dev/null 2>&1
+  if [ -e "$TARGET" ]; then
     osascript -e "tell application \"Finder\" to delete (POSIX file \"$TARGET\" as alias)" >/dev/null 2>&1
   fi
-  [ -e "$TARGET" ] && fail "macOS didn't let Terminal replace the old Lucent.
-  Either drag Lucent from $DEST to the Bin (Trash) and run the command again,
-  or turn on Terminal in System Settings › Privacy & Security › App Management, then run it again."
+  if [ -e "$TARGET" ]; then
+    DEST="$HOME/Applications"
+    mkdir -p "$DEST"
+    TARGET="$DEST/Lucent.app"
+    rm -rf "$TARGET" >/dev/null 2>&1
+  fi
 else
   say "Installing…"
 fi
 
-ditto "$MNT/Lucent.app" "$TARGET" || fail "Couldn't copy Lucent into $DEST. Make sure there's free space and run the command again."
-xattr -dr com.apple.quarantine "$TARGET" >/dev/null 2>&1
+if ! ditto "$MNT/Lucent.app" "$TARGET" >/dev/null 2>&1; then
+  DEST="$HOME/Applications"
+  mkdir -p "$DEST"
+  TARGET="$DEST/Lucent.app"
+  rm -rf "$TARGET" >/dev/null 2>&1
+  ditto "$MNT/Lucent.app" "$TARGET" || fail "Couldn't copy Lucent into $DEST. Make sure there's free space and run the command again."
+fi
+xattr -cr "$TARGET" >/dev/null 2>&1 || xattr -dr com.apple.quarantine "$TARGET" >/dev/null 2>&1
+codesign --force --deep --sign - "$TARGET" >/dev/null 2>&1 || true
 
 # ---- open it
 say ""
 say "✓ Lucent ${VER:+$VER }is in $DEST. Opening it now."
-open "$TARGET" || fail "Lucent is installed but didn't open. Open it from your Applications folder."
+open "$TARGET" || "$TARGET/Contents/MacOS/Lucent" >/dev/null 2>&1 &

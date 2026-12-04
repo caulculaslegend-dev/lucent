@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <radialGradient id="rg" cx="50%" cy="36%" r="72%">
+      <stop offset="0%" stop-color="#7f1d1d" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#1c1015" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#09070a"/>
+    </radialGradient>
+    <linearGradient id="rb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff3b30"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#rg)"/>
+  <circle cx="400" cy="180" r="165" fill="#ef4444" opacity="0.16"/>
+  <!-- Roblox tilted square emblem -->
+  <g transform="translate(400,180) rotate(15)">
+    <rect x="-78" y="-78" width="156" height="156" rx="22" fill="url(#rb)" stroke="rgba(255,255,255,0.22)" stroke-width="3"/>
+    <rect x="-24" y="-24" width="48" height="48" rx="6" fill="#120b0e"/>
+  </g>
+</svg>

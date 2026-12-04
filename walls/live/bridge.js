@@ -8,7 +8,7 @@ try { if (window.parent !== window && window.parent.__VCLOCK) window.parent.__VC
   // The wallpaper is drawn smaller than its own size on the website, so a lower pixel ratio looks the same
   // and saves a lot of GPU time. On its own (in Lucent) it stays sharp.
   if (window.parent !== window) {
-    try { const d = Math.min(window.devicePixelRatio || 1, 1.25); Object.defineProperty(window, 'devicePixelRatio', { get: () => d, configurable: true }); } catch (e) { /* read-only */ }
+    try { const d = Math.min(window.devicePixelRatio || 1, 1); Object.defineProperty(window, 'devicePixelRatio', { get: () => d, configurable: true }); } catch (e) { /* read-only */ }
   }
   const up = (m) => { if (window.parent !== window) window.parent.postMessage(Object.assign({ lucent: '' }, m), '*'); };
   window.addEventListener('contextmenu', (e) => { if (window.parent !== window) { e.preventDefault(); up({ lucent: 'ctx', x: e.clientX, y: e.clientY }); } });

@@ -149,6 +149,12 @@
     if (!w || (current && current.id === w.id)) return;
     if (!w.video && current && current.video) { /* leaving a video */ } else if (w.video && current && !current.video) beforeVideo = current;
     current = w;
+    // Stop the wallpaper that is leaving before the new one starts: two live canvases at once is the
+    // main reason the MacBook used to stutter when clicking through the picker.
+    for (const old of [...wall.children]) {
+      const f = old.querySelector('iframe');
+      if (f) { try { f.contentWindow.postMessage({ lucent: 'pause' }, '*'); } catch (e) { /* already gone */ } }
+    }
     const layer = document.createElement('div');
     if (w.image) layer.style.backgroundImage = `url("${w.image}")`;
     liveFrame = null; vidEl = null;
@@ -173,7 +179,7 @@
     wall.appendChild(layer);
     requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('on')));
     const old = [...wall.children].filter((x) => x !== layer);
-    setTimeout(() => old.forEach((x) => x.remove()), calm ? 50 : 1000);
+    setTimeout(() => old.forEach((x) => x.remove()), calm ? 50 : 260);
     const hero = document.getElementById('hero'); if (hero && w.glow) hero.style.setProperty('--glow', w.glow);
     $$('#picker button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === w.id)));
     island.classList.toggle('yt', !!w.yt); paintMusic();
@@ -680,7 +686,9 @@
   }
 
   // ------------------------------------------------------------------ go
-  const START = ['game-elden', 'game-mc', 'game-forza', 'game-gta', 'game-halo', 'game-spider', 'game-rdr2', 'game-pubg', 'game-forza6', 'game-mchive', 'game-gta5', 'game-mctaiga'];
+  // Start on one of the live wallpapers: that is what the MacBook is here to show. A still frame is used
+  // as the poster, so the screen is never black while the live page boots.
+  const START = ['halo', 'fluid', 'net', 'globe', 'clouds', 'lagoon', 'haze', 'rings', 'flock', 'embers', 'tide', 'ripple', 'contours'];
   setWall(START[Math.floor(Math.random() * START.length)], true);
   paintNotes();
   window.LucentMac = { setWall, setWallObj, unlock, lock, walls: WALLS, openWin, closeWin, toast, setIsland, appGo, musicAction, ensureMusic, vs, k: () => k, W, H, app: () => appFrame, win: (n) => open[n], current: () => current };

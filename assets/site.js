@@ -146,7 +146,7 @@
   const PRICE = { auroraglass: 299, emberframe: 299, pixelbloom: 249, laceframe: 249, crtframe: 249, chromeframe: 299, plasma: 199, fireflies: 149, confetti: 149, bubbles: 149, vinyl: 199, pixelheart: 149, chrome: 199, holo: 199, wings: 249, lights: 199, tree: 199, santa: 149, presents: 149, wreath: 199, snow: 149, antlers: 149, snowglobe: 249, icicles: 149, baubles: 149, gingerbread: 99, mistletoe: 99, frost: 149, holly: 99, candy: 149, bow: 149, bunny: 149, catears: 99, flowercrown: 199, hearts: 99, butterflies: 199, clouds: 149, y2k: 149, sakura: 149, rgb: 199, headset: 199, fire: 249, glitch: 199, lightning: 199, coderain: 199, orbit: 149, neon: 149, crown: 199, halo: 149, goldname: 199, rainbowname: 149, aurora: 199, stars: 99, pumpkin: 149, bats: 99, sparkle: 0 };
   const money = (c) => (!c ? 'Free' : new Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' }).format(c / 100));
   if (ACC && $('#items')) {
-    const card = $('#tryCard'); let set = new Date().getMonth() === 11 ? 'christmas' : 'cute'; let wearing = []; let touched = false;
+    const card = $('#tryCard'); let set = new Date().getMonth() === 11 ? 'christmas' : 'frames'; let wearing = []; let touched = false;
     const dress = () => ACC.apply(card, $('.av', card), wearing, { seed: 4, nameEl: $('.nm span', card) });
     const paintSets = () => { $('#sets').innerHTML = ACC.SETS.map(([id, n]) => `<button type="button" data-set="${id}" aria-pressed="${id === set}">${esc(n)}</button>`).join(''); };
     const paintItems = () => {
@@ -162,7 +162,7 @@
     $('#items').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (!b) return; touched = true; toggle(b.dataset.id); });
     paintSets(); paintItems();
     // Until someone picks something, the card shows off a few outfits by itself.
-    const OUTFITS = [['lights', 'santa', 'snow', 'tree'], ['wreath', 'icicles', 'goldname', 'presents'], ['bow', 'clouds', 'hearts', 'rainbowname'], ['headset', 'fire', 'coderain', 'glitch'], ['antlers', 'baubles', 'frost', 'gingerbread']];
+    const OUTFITS = [['auroraglass', 'sakura', 'vinyl'], ['emberframe', 'confetti'], ['pixelbloom', 'fireflies'], ['laceframe', 'sakura'], ['chromeframe', 'confetti', 'vinyl'], ['frost', 'sakura'], ['wreath', 'fireflies']];
     let oi = 0;
     const show = () => { if (touched) return; wearing = OUTFITS[oi % OUTFITS.length].slice(); oi++; dress(); paintItems(); };
     const shopEl = $('#shop'); let timer = null;

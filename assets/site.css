@@ -414,6 +414,9 @@ p { margin: 0; text-wrap: pretty; }
 
 /* the parts */
 .parts { padding: 110px 0 40px; }
+/* Below-the-fold sections skip layout and paint until they are close to the viewport. Keeps the first
+   screen (the MacBook and the hero) light while the rest of the page is still loading. */
+.parts, .shop, .install, .faq, .liked { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .parts > .wrap > h2 { max-width: 14ch; }
 .part { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding: 56px 0; border-top: 1px solid var(--rule); }
 .part:first-of-type { margin-top: 48px; }

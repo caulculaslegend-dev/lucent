@@ -64,7 +64,7 @@ DEST="/Applications"
 [ -w "$DEST" ] || { DEST="$HOME/Applications"; mkdir -p "$DEST"; }
 TARGET="$DEST/Lucent.app"
 if [ -e "$TARGET" ]; then
-  say "Replacing the Lucent in $DEST…"
+  say "Replacing the Lucent in ${DEST}…"
   rm -rf "$TARGET" >/dev/null 2>&1 || mv "$TARGET" "$TMP/Lucent-old.app" >/dev/null 2>&1
   if [ -e "$TARGET" ]; then
     osascript -e "tell application \"Finder\" to delete (POSIX file \"$TARGET\" as alias)" >/dev/null 2>&1

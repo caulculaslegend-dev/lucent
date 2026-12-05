@@ -536,7 +536,7 @@
       termStop(); out.textContent = ''; const p = line('you@MacBook ~ % ', 'pr'); let i = 0;
       const type = () => { if (i <= CMD.length) { p.textContent = `you@MacBook ~ % ${CMD.slice(0, i++)}`; termT.push(setTimeout(type, calm ? 0 : 18)); } else steps(); };
       const steps = () => {
-        const seq = [['Downloading Lucent for Apple silicon Macs…', 500], ['bar', 300], ['Replacing the Lucent in /Applications…', 2200], ['', 500], ['✓ Lucent 2.5.3 is in /Applications. Opening it now.', 400, 'ok'], ['you@MacBook ~ % ', 600, 'pr']];
+        const seq = [['Downloading Lucent for Apple silicon Macs…', 500], ['bar', 300], ['Replacing the Lucent in /Applications…', 2200], ['', 500], ['✓ Lucent 2.5.4 is in /Applications. Opening it now.', 400, 'ok'], ['you@MacBook ~ % ', 600, 'pr']];
         let t = 0;
         for (const [txt, ms, cls] of seq) {
           t += ms;

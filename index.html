@@ -17,8 +17,8 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=240">
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/familjen-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=257">
-<script>window.LUCENT_RELEASES = 'caulculaslegend-dev/lucent'; window.LUCENT_VERSION = '2.5.4';</script>
+<link rel="stylesheet" href="assets/site.css?v=258">
+<script>window.LUCENT_RELEASES = 'caulculaslegend-dev/lucent'; window.LUCENT_VERSION = '2.5.5';</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -68,13 +68,13 @@
     <div class="wrap">
       <div class="film-head">
         <h2>Lucent in 60 seconds</h2>
-        <p>Sound on. 60 seconds through 2.5.4: the new game wallpapers, the TikTok tab, uploads and your links. Music from Spotify.</p>
+        <p>Sound on. 60 seconds through 2.5.5: live wallpapers, the people in Shared, Mecha Vibes, YouTube and your own page.</p>
       </div>
       <div class="player" id="player">
-        <video id="filmVideo" preload="none" playsinline controls poster="assets/showcase-poster.jpg?v=256" src="assets/lucent-showcase.mp4?v=256"></video>
+        <video id="filmVideo" preload="none" playsinline controls poster="assets/showcase-poster.jpg?v=258" src="assets/lucent-showcase.mp4?v=258"></video>
         <button class="play" type="button" id="filmPlay" aria-label="Play the Lucent film with sound"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>Play with sound</span></button>
       </div>
-      <p class="credit">Music: “Solo (Instrumental)”. The wallpapers in the film are real catalogue clips.</p>
+      <p class="credit">Music: “Afterglow”. The wallpapers in the film are real catalogue clips.</p>
     </div>
   </section>
 
@@ -130,17 +130,20 @@
           <p>Three real links. guns.lol, Roblox and Discord open in your browser; in Lucent they can open over the desktop with your setup still behind them.</p>
         </div>
         <div class="ld-row">
-          <a class="ld-card" href="https://guns.lol/vloxsin" target="_blank" rel="noopener" style="background-image:url('assets/logos/card-gunslol.svg')">
+          <a class="ld-card ld-guns" href="https://guns.lol/vloxsin" target="_blank" rel="noopener">
+            <div class="ld-art"><img src="assets/logos/gunslol.png" alt="guns.lol"></div>
             <div class="ld-shade"></div>
             <div class="ld-top"><span class="ld-brand"><img class="ld-logo" src="assets/logos/gunslol.png" alt="">guns.lol</span><small>guns.lol/vloxsin</small></div>
             <div class="ld-body"><b>Your profile page,<br>on your desktop.</b><span class="ld-open">Open guns.lol →</span></div>
           </a>
-          <a class="ld-card" href="https://www.roblox.com/home" target="_blank" rel="noopener" style="background-image:url('assets/logos/card-roblox.svg')">
+          <a class="ld-card ld-roblox" href="https://www.roblox.com/home" target="_blank" rel="noopener">
+            <div class="ld-art"><img src="assets/logos/roblox.svg" alt="Roblox"></div>
             <div class="ld-shade"></div>
             <div class="ld-top"><span class="ld-brand"><img class="ld-logo" src="assets/logos/roblox.svg" alt="">Roblox</span><small>roblox.com/home</small></div>
             <div class="ld-body"><b>Roblox, without<br>leaving the desktop.</b><span class="ld-open">Open Roblox →</span></div>
           </a>
-          <a class="ld-card" href="https://discord.com/channels/@me" target="_blank" rel="noopener" style="background-image:url('assets/logos/card-discord.svg')">
+          <a class="ld-card ld-discord" href="https://discord.com/channels/@me" target="_blank" rel="noopener">
+            <div class="ld-art"><img src="assets/logos/discord.svg" alt="Discord"></div>
             <div class="ld-shade"></div>
             <div class="ld-top"><span class="ld-brand"><img class="ld-logo" src="assets/logos/discord.svg" alt="">Discord</span><small>discord.com/channels/@me</small></div>
             <div class="ld-body"><b>Your server,<br>on your wallpaper.</b><span class="ld-open">Open Discord →</span></div>
@@ -187,7 +190,7 @@
       <div class="install-cols">
         <div class="icol">
           <h3><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1 20h22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Mac</h3>
-          <p class="fine" style="margin-top:6px">v2.5.4 · Apple Silicon 109 MB · Intel 114 MB</p>
+          <p class="fine" style="margin-top:6px">v2.5.5 · Apple Silicon 109 MB · Intel 114 MB</p>
           <h4>The quick way: one line in Terminal</h4>
           <p>Open Terminal (press ⌘ Space and type Terminal), paste this line and press Return. It downloads the right version for your Mac, puts Lucent in Applications and opens it, with no security prompt.</p>
           <div class="cmd"><code id="cmdText">curl -fsSL https://downloadlucent.vercel.app/install.sh | bash</code><button type="button" id="cmdCopy">Copy</button></div>
@@ -203,7 +206,7 @@
         </div>
         <div class="icol">
           <h3><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3Zm0 7h7.5v7L3 18.5Zm8.5-8.1L21 3v8.5h-9.5Zm0 8.1H21V21l-9.5-1.3Z" fill="currentColor"/></svg>Windows</h3>
-          <p class="fine" style="margin-top:6px">v2.5.4 · 99 MB · Windows 10 and 11</p>
+          <p class="fine" style="margin-top:6px">v2.5.5 · 99 MB · Windows 10 and 11</p>
           <h4>Run the installer</h4>
           <ol>
             <li>Open <b>Lucent-windows-setup.exe</b> from your Downloads. If your browser asks, choose <b>Keep</b>.</li>
@@ -259,6 +262,6 @@
 
 <script src="assets/accessories.js?v=257"></script>
 <script src="assets/mac.js?v=257"></script>
-<script src="assets/site.js?v=257"></script>
+<script src="assets/site.js?v=258"></script>
 </body>
 </html>

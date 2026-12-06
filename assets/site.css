@@ -576,15 +576,23 @@ footer .credits b { color: rgba(255, 255, 255, .8); font-weight: 600; }
 .linkdemos-head p { color: var(--graphite); max-width: 52ch; font-size: 16.5px; }
 .ld-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px; }
 .ld-row figure { margin: 0; }
-.ld-card { position: relative; display: block; min-height: 280px; border-radius: 16px; overflow: hidden; text-decoration: none; background-size: cover; background-position: center; box-shadow: 0 30px 60px -30px rgba(30,28,60,.5); transition: transform .25s var(--ease), box-shadow .25s; }
+.ld-card { --brand: #8b7bff; position: relative; display: block; min-height: 300px; border-radius: 18px; overflow: hidden; text-decoration: none; background: radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--brand) 30%, #14151c), #0a0b10 72%); box-shadow: 0 30px 60px -30px rgba(30,28,60,.5); transition: transform .25s var(--ease), box-shadow .25s; isolation: isolate; }
+.ld-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); pointer-events: none; z-index: 4; }
 .ld-card:hover { transform: translateY(-4px); box-shadow: 0 40px 70px -30px rgba(30,28,60,.6); }
-.ld-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,10,.55), rgba(5,5,10,.2) 40%, rgba(5,5,10,.92)); }
-.ld-top { position: absolute; left: 20px; top: 18px; right: 20px; display: flex; justify-content: space-between; align-items: baseline; color: #fff; }
+.ld-guns { --brand: #9d7bff; }
+.ld-roblox { --brand: #e2231a; }
+.ld-discord { --brand: #5865f2; }
+.ld-art { position: absolute; inset: 0 0 84px; display: grid; place-items: center; z-index: 0; }
+.ld-art::before { content: ''; position: absolute; width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--brand) 44%, transparent), transparent 66%); filter: blur(20px); opacity: .9; }
+.ld-art img { position: relative; width: clamp(92px, 9vw, 128px); height: clamp(92px, 9vw, 128px); object-fit: contain; filter: drop-shadow(0 18px 34px rgba(0,0,0,.55)); transition: transform .35s var(--ease); }
+.ld-card:hover .ld-art img { transform: translateY(-4px) scale(1.04); }
+.ld-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,10,.18), rgba(5,5,10,0) 34%, rgba(5,5,10,.72) 68%, rgba(5,5,10,.96)); z-index: 1; }
+.ld-top { position: absolute; left: 20px; top: 18px; right: 20px; display: flex; justify-content: space-between; align-items: baseline; color: #fff; z-index: 3; }
 .ld-brand { display: flex; align-items: center; gap: 8px; }
 .ld-top span { font-size: 14px; font-weight: 700; }
 .ld-logo { width: 22px; height: 22px; object-fit: contain; display: block; filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
 .ld-top small { font-size: 11px; color: rgba(255,255,255,.55); }
-.ld-body { position: absolute; left: 20px; right: 20px; bottom: 20px; color: #fff; }
+.ld-body { position: absolute; left: 20px; right: 20px; bottom: 20px; color: #fff; z-index: 3; }
 .ld-body b { color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.55); display: block; font-size: clamp(22px,2.2vw,30px); line-height: 1.05; letter-spacing: -.03em; }
 .ld-open { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.75); }
 .ld-card:hover .ld-open { color: #fff; }

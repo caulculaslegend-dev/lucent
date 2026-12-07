@@ -10,11 +10,12 @@
     { id: 'home', label: 'Home' },
     { id: 'explore', label: 'Explore' },
     { id: 'youtube', label: 'YouTube' },
+    { id: 'tiktokweb', label: 'TikTok' },
+    { id: 'tiktok', label: 'Wallpapers' },
     { id: 'workshop', label: 'Workshop' },
     { id: 'library', label: 'Library' },
     { id: 'widgets', label: 'Widgets' },
-    { id: 'studio', label: 'Create' },
-    { id: 'shop', label: 'Shop' }
+    { id: 'studio', label: 'Create' }
   ].filter((n) => !(n.id === 'workshop' && window.lucent.platform === 'darwin'));
   // Wallpaper Engine (and its Steam Workshop) is Windows-only, so the Mac app doesn't show it.
   const NAV_ALIAS = window.lucent.platform === 'darwin'
@@ -87,6 +88,7 @@
     buildShell() {
       $('#nav').innerHTML = NAV.map((n) => `<button class="nav-item" data-nav="${n.id}">${n.label}</button>`).join('') + '<span class="nav-ind" id="nav-ind"></span>';
       $('#btn-settings').innerHTML = ic('settings');
+      $('#btn-shop').innerHTML = ic('bag');
       $('#view').addEventListener('scroll', () => document.body.classList.toggle('scrolled', $('#view').scrollTop > 30), { passive: true });
       $('#tb-search').addEventListener('click', () => $('#search').focus());
       document.addEventListener('click', (e) => {
@@ -103,6 +105,9 @@
       });
       $('#btn-interact').onclick = () => api('interact:toggle');
       $('#btn-pause').onclick = () => api('wallpaper:pause', !this.state.paused);
+      // The avatar is a plain button, but make it explicit: it must always open the profile page.
+      const prof = $('#btn-profile');
+      if (prof) { prof.onclick = (e) => { e.preventDefault(); e.stopPropagation(); this.go('profile'); }; prof.setAttribute('aria-label', 'Profile and share'); }
       $('#dropzone .dz-ic').innerHTML = ic('upload');
 
       // drag & drop anywhere
@@ -160,7 +165,7 @@
     },
 
     // ------------------------------------------------------------ router
-    sfxSync() { const s = this.state.settings; this.sfx.set({ on: s.sounds !== false, pack: s.soundPack || 'soft', vol: s.soundVolume == null ? 0.5 : s.soundVolume, hover: !!s.soundHover }); },
+    sfxSync() { const s = this.state.settings; const click = s.clickPack || (['soft', 'glass', 'retro'].includes(s.soundPack) ? s.soundPack : 'soft'); this.sfx.set({ on: s.sounds !== false, keyPack: s.keyPack || 'aula', clickPack: click, vol: s.soundVolume == null ? 0.5 : s.soundVolume, hover: !!s.soundHover }); },
     go(name, params = {}) {
       if (!this.views[name]) name = NAV_ALIAS[name] && this.views[NAV_ALIAS[name]] ? NAV_ALIAS[name] : 'home';
       const prev = this.views[this.current];
@@ -246,7 +251,7 @@
 
     // ------------------------------------------------------------ cards
     sourceLabel(src) {
-      return ({ wallhaven: 'Wallhaven', wallspace: 'Wallspace', wikimedia: 'Wikimedia Commons', nasa: 'NASA', openverse: 'Openverse', pexels: 'Pexels', unsplash: 'Unsplash', local: 'Imported', studio: 'Studio', 'wallpaper-engine': 'Wallpaper Engine', screenplay: 'ScreenPlay', lucent: 'Lucent', web: 'Web', community: 'Shared on Lucent', collections: 'Free collections', catalog: 'Lucent catalog' })[src] || src || '';
+      return ({ wallhaven: 'User uploaded', wallspace: 'Wallspace', wikimedia: 'Wikimedia Commons', nasa: 'NASA', openverse: 'Openverse', pexels: 'Pexels', unsplash: 'Unsplash', local: 'Imported', studio: 'Studio', 'wallpaper-engine': 'Wallpaper Engine', screenplay: 'ScreenPlay', lucent: 'Lucent', web: 'Web', community: 'User uploaded', collections: 'Free collections', catalog: 'User uploaded' })[src] || src || '';
     },
 
     remoteCard(it, i) {
@@ -256,10 +261,11 @@
         <div class="thumb" style="background-image:url('${esc(it.thumb)}')"></div>
         ${it.type === 'video' && it.preview && /\.mp4/.test(it.preview) ? `<video class="thumb" muted loop playsinline preload="none" data-src="${esc(it.preview)}"></video>` : ''}
         <div class="glare"></div><div class="shade"></div>
-        <div class="tags">${it.type === 'video' ? '<span class="tag live">Live</span>' : ''}${it.favorites ? `<span class="tag">${ic('heart')}${L.fmtNum(it.favorites)}</span>` : ''}${lib ? `<span class="tag acc">${ic('check')}Saved</span>` : ''}</div>
-        <div class="acts">${L.likes ? L.likes.btn(it) : ''}<button data-a="preview" title="Preview">${ic('eye')}</button><button data-a="save" title="Save to library">${ic('download')}</button></div>
+        <div class="tags">${it.type === 'video' ? '<span class="tag live">Live</span>' : ''}${L.likes ? L.likes.tag(it) : (it.favorites ? `<span class="tag">${ic('heart')}${L.fmtNum(it.favorites)}</span>` : '')}${lib ? `<span class="tag acc">${ic('check')}Saved</span>` : ''}</div>
+        ${it.source === 'community' && it.person ? `<button class="by-chip" data-person="${esc(it.person)}"><i style="background-image:url('${esc(L.people.AVATAR(it.person))}')"></i>@${esc(it.person)}</button>` : ''}
+        <div class="acts"><button data-a="preview" title="Preview">${ic('eye')}</button><button data-a="save" title="Save to library">${ic('download')}</button></div>
         <div class="apply-pill"><button class="btn white sm" data-a="apply">${ic('monitor')}Set wallpaper</button></div>
-        <div class="info"><div class="ttl">${esc(it.niceTitle || it.title)}</div><div class="by">${esc(it.source === 'wallhaven' ? `${it.w}×${it.h} · ${it.author}` : `${it.author} · ${this.sourceLabel(it.source)}`)}</div></div>
+        <div class="info"><div class="ttl">${esc(it.niceTitle || it.title)}</div><div class="by">${it.source === 'community' ? (it.person ? `by <button class="by-a" data-person="${esc(it.person)}">${esc(it.author || '@' + it.person)}</button>` : 'by Anonymous') : (it.author && it.author !== 'Anonymous' ? `by ${esc(it.author)}` : 'by Anonymous')} · ${this.sourceLabel(it.source)}</div></div>
         ${dl ? this.progHTML(dl) : ''}
       </div>`;
     },
@@ -283,6 +289,8 @@
 
     bindRemoteGrid(root, getItem) {
       root.addEventListener('click', async (e) => {
+        const person = e.target.closest('[data-person]');
+        if (person) { e.preventDefault(); e.stopPropagation(); if (L.people) L.people.open(person.dataset.person); return; }
         const card = e.target.closest('.card[data-key]'); if (!card) return;
         const it = getItem(card.dataset.key); if (!it) return;
         if (e.target.closest('[data-like]')) { e.stopPropagation(); if (L.likes) L.likes.toggle(it); return; }
@@ -316,9 +324,10 @@
       const media = it.type === 'video' && it.preview && /\.mp4/.test(it.preview)
         ? `<video src="${esc(it.preview)}" poster="${esc(it.thumb)}" autoplay muted loop playsinline></video>`
         : `<img src="${esc(it.preview || it.thumb)}">`;
-      const m = this.modal(`<div class="pv-media">${media}</div><div class="modal-body"><div class="pv-meta"><div style="flex:1;min-width:0"><h2>${esc(it.niceTitle || it.title)}</h2><div class="muted">by ${esc(it.author)}</div><div class="lic"><span class="kv">Source <b>${esc(this.sourceLabel(it.source))}</b></span><span class="kv">License <b>${esc(it.license)}</b></span>${it.w ? `<span class="kv"><b>${it.w}×${it.h}</b></span>` : ''}${it.favorites ? `<span class="kv"><b>${L.fmtNum(it.favorites)}</b> favourites</span>` : ''}${it.type === 'video' ? '<span class="kv"><b>Live video</b></span>' : ''}</div></div><div class="row">${it.artistUrl ? `<button class="btn" id="art">${ic('user')}Artist</button>` : ''}<button class="btn" id="src">${ic('external')}Original</button><button class="btn" id="sv">${ic('download')}Save</button><button class="btn primary" id="ap">${ic('monitor')}Set as wallpaper</button></div></div></div>`);
+      const m = this.modal(`<div class="pv-media">${media}</div><div class="modal-body"><div class="pv-meta"><div style="flex:1;min-width:0"><h2>${esc(it.niceTitle || it.title)}</h2><div class="muted">${it.person ? `by <button class="by-a" id="pvAu">${esc(it.author || '@' + it.person)}</button>` : `by ${esc(it.author || 'Anonymous')}`}</div><div class="lic"><span class="kv">Source <b>${esc(this.sourceLabel(it.source))}</b></span><span class="kv">License <b>${esc(it.license)}</b></span>${it.w ? `<span class="kv"><b>${it.w}×${it.h}</b></span>` : ''}${L.likes ? `<span class="kv"><b>${L.likes.fmt(L.likes.count(it))}</b> favourites</span>` : (it.favorites ? `<span class="kv"><b>${L.fmtNum(it.favorites)}</b> favourites</span>` : '')}${it.type === 'video' ? '<span class="kv"><b>Live video</b></span>' : ''}</div></div><div class="row">${it.artistUrl ? `<button class="btn" id="art">${ic('user')}Artist</button>` : ''}<button class="btn" id="src">${ic('external')}Original</button><button class="btn" id="sv">${ic('download')}Save</button><button class="btn primary" id="ap">${ic('monitor')}Set as wallpaper</button></div></div></div>`);
       const img = m.el.querySelector('.pv-media img');
       if (img) img.onerror = () => { if (img.src !== it.thumb) img.src = it.thumb; };
+      const au = m.el.querySelector('#pvAu'); if (au) au.onclick = () => { m.close(); if (L.people) L.people.open(it.person); };
       m.el.querySelector('#src').onclick = () => api('open:external', it.sourceUrl);
       const art = m.el.querySelector('#art'); if (art) art.onclick = () => api('open:external', it.artistUrl);
       if (it.source === 'wallhaven' && !it.niceTitle) api('sources:details', it.whId).then((d) => { if (d && d.title) { it.niceTitle = d.title; const h = m.el.querySelector('.pv-meta h2'); if (h) h.textContent = d.title; } });
@@ -339,12 +348,12 @@
       const v = this.state.version || '';
       api('settings:set', { seenVersion: v });
       const NEW = [
-        ['check', 'Opens on every Mac', 'Fixed the crash that closed Lucent a few seconds after it opened on some Macs (the error that said “Electron”). The app now shows up as Lucent everywhere, and if it ever fails to start twice in a row your Mac Dock comes back by itself.'],
-        ['bag', '26 new accessories', 'A Christmas tree, presents, a snow globe, reindeer antlers, bunny ears, an RGB ring, flames, code rain and glitch, gold and rainbow names. They all move. Try any of them on for free in the Shop.'],
-        ['monitor', 'The notch stays hidden', 'The island covers the camera notch fully again, so the old notch never peeks out around it. Macs without a notch get a floating pill.'],
-        ['dock', 'A steadier dock', 'Magnified icons no longer flicker at their top edge, and passing the mouse above the dock doesn’t set it off.'],
-        ['sparkles', '13 free live wallpapers', 'Halo, Fluid, Night globe, Neon net, Lagoon and more are in Explore under Free collections. They move, react to your mouse and cost nothing. Your profile can link your guns.lol now too.'],
-        ['youtube', 'YouTube you can click', 'Play a video as your wallpaper and press Watch & interact to click, pause, seek or change quality.']
+        ['keyboard', 'Keyboard sounds & click packs', 'Typing uses its own keyboard pack so keys sound like keys, not mouse clicks. Pick real recordings from MechVibes — Aula F75, HyperX MX Blue, Epomaker Creamy Jade, Wooting 60HE — plus separate mouse click packs (MX Master 3, G Pro, Razer) under Widgets → Mods or Settings → Sounds.'],
+        ['widgets', 'Location map widget', 'A Brooklyn-style paper map card for your desktop showing your city, neighbourhood and coordinates with a live pin.'],
+        ['sparkles', 'New profile frames, no clipping', 'Added Holo foil, Neon night and Frosted glass frames, and removed card clipping so outer halos, cat ears and crowns sit cleanly past the card edge.'],
+        ['youtube', 'YouTube sign-in, full bleed & auto-skip', 'Sign into YouTube (including YouTube Premium for ad-free playback), fill the whole screen with no black borders, keep captions off by default, and automatically skip unavailable embeds.'],
+        ['cursor', 'Single-audio TikTok interactive mode', 'Opening interactive mode on TikTok wallpapers now silences the background desktop layer and lets clicks pass straight through to the feed.'],
+        ['monitor', 'New hexagon mark & unboxing reveal', 'Refreshed with the new hexagon Y icon across the app, Dock, DMG and website, plus a glowing ring launch reveal.']
       ];
       const m = this.modal(`<div class="onb"><img class="logo-big" src="assets/logo.svg"><h2>What’s new in Lucent ${esc(v)}</h2><div class="onb-feats">${NEW.map(([i, t, d]) => `<div>${ic(i)}<b>${t}</b><span>${d}</span></div>`).join('')}</div><div class="row" style="justify-content:center;margin-top:20px"><button class="btn primary" id="wn-ok">Nice</button></div></div>`, { size: 'wide' });
       m.el.querySelector('#wn-ok').onclick = () => m.close();
@@ -352,7 +361,7 @@
 
     onboarding() {
       const feats = [
-        ['compass', 'Home & Explore', 'The community’s top anime, gaming and cyberpunk wallpapers, plus live ones.'],
+        ['compass', 'Home & Explore', 'Gaming, cars, Minecraft, minimal art and scenery — with a new pick every day.'],
         ['widgets', 'Widgets you move', 'Clock, weather, Spotify, to-do and more — drag them anywhere.'],
         ['island', 'Dynamic Island', 'Hover the top of your screen for music controls and quick actions.'],
         ['sparkles', 'Interactive', 'Now-playing wallpaper, web pages, slideshows, particle effects, parallax.'],

@@ -10,6 +10,16 @@
 <link rel="stylesheet" href="auth.css?v=256">
 </head>
 <body>
+<div id="boot-splash" aria-hidden="true">
+  <div class="bs-stage">
+    <div class="bs-glow"></div>
+    <div class="bs-ring"><i></i><b></b></div>
+    <div class="bs-disc"><img src="assets/logo.svg" alt=""></div>
+    <div class="bs-word">LUCENT</div>
+    <div class="bs-tag">Your desktop, alive.</div>
+    <div class="bs-bar"><i></i></div>
+  </div>
+</div>
 <div id="app">
   <header id="topbar">
     <div class="tb-left"><button class="brand" data-nav="home"><img src="assets/logo.svg" alt=""><span>Lucent</span></button></div>
@@ -18,6 +28,7 @@
       <div class="tb-search" id="tb-search"><span class="s-ic"></span><input id="search" placeholder="Search wallpapers" autocomplete="off" spellcheck="false"></div>
       <button class="tb-btn" id="btn-interact" title="Edit desktop (⌥⌘E)"></button>
       <button class="tb-btn" id="btn-pause" title="Pause / resume (⌥⌘P)"></button>
+      <button class="tb-btn" id="btn-shop" data-nav="shop" title="Shop"></button>
       <button class="tb-btn tb-av" id="btn-profile" data-nav="profile" title="Profile & share"></button>
       <button class="tb-btn" id="btn-settings" data-nav="settings" title="Settings"></button>
     </div>
@@ -36,11 +47,15 @@
 <script src="sharevideo.js?v=256"></script>
 <script src="account.js?v=256"></script>
 <script src="accessories.js?v=256"></script>
+<script src="people.js?v=256"></script>
 <script src="social.js?v=256"></script>
 <script src="views-auth.js?v=256"></script>
 <script src="views-browse.js?v=256"></script>
 <script src="views-workshop.js?v=256"></script>
 <script src="views-youtube.js?v=256"></script>
+<script src="views-tiktok.js?v=256"></script>
+<script src="views-tiktokweb.js?v=256"></script>
+<script src="soundpacks.js?v=256"></script>
 <script src="sfx.js?v=256"></script>
 <script src="views-home.js?v=256"></script>
 <script src="views-library.js?v=256"></script>

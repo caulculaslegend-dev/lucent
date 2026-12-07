@@ -36,7 +36,7 @@
   async function render(root) {
     el = root; trying = [];
     root.innerHTML = `<div class="page shop">
-      <div class="page-head"><div><h1 class="page-title">Shop</h1><p class="page-sub">Accessories for your profile card. Try anything on for free, buy the ones you love, and they show on your Lucent page.</p></div></div>
+      <div class="page-head"><div><h1 class="page-title">Shop</h1><p class="page-sub">Avatar decorations, profile effects and nameplates for your profile card. Try anything on for free, buy the ones you love, and they show on your Lucent page.</p></div></div>
       <div class="sh-layout">
         <div id="sh-list"><div class="skeleton" style="height:240px;border-radius:20px"></div></div>
         <aside class="sh-side"><div class="panel sh-you"><h4>${ic('user')} Your card</h4><div class="sh-big" id="sh-big"></div>
@@ -61,7 +61,11 @@
   function paint() {
     if (!el) return;
     const S = L.shop; const list = el.querySelector('#sh-list');
-    const items = S.items;
+    // New accessories ship in the client first, so they can be tried on even before the shop SQL is run.
+    const local = (window.LucentAccessories ? window.LucentAccessories.LIST : [])
+      .filter((a) => !S.items.some((x) => x.id === a.id))
+      .map((a) => ({ ...a, price_cents: 149, currency: 'AUD' }));
+    const items = [...S.items, ...local];
     list.innerHTML = (S.live ? '' : `<div class="notice" style="margin-bottom:18px">${ic('info')}<div>Buying opens soon. You can try everything on right now and see how it looks.</div></div>`)
       + SETS.map(([k, n, sub]) => { const xs = items.filter((x) => x.set === k); return xs.length ? `<section class="sh-set"><div class="hrow-head"><div><h2>${n}</h2><p>${sub}</p></div></div><div class="sh-grid">${xs.map(itemHTML).join('')}</div></section>` : ''; }).join('');
     list.querySelectorAll('.sh-item').forEach((n, i) => dress(n, [n.dataset.id], i + 3));

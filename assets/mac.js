@@ -54,7 +54,7 @@
   ].map((w) => ({ ...w, thumb: `walls/thumbs/${w.id}.webp?${V}`, image: w.live ? `walls/posters/${w.id}.webp?${V}` : `walls/stills/${w.id}.webp?${V}` }));
   const BY = Object.fromEntries(WALLS.map((w) => [w.id, w]));
   const IC = (n) => `assets/dock2/${n}.png?${V}`;
-  const DOCK = [['lucent', 'Lucent', 'assets/icon-256.png?v=240'], ['files', 'Finder', IC('finder')], ['browser', 'Safari', IC('safari')], ['chat', 'Messages', IC('messages')], ['music', 'Music', IC('music')], ['photos', 'Photos', IC('photos')], ['notes', 'Notes', IC('notes')], ['terminal', 'Terminal', IC('terminal')], ['games', 'Games', IC('games')], null, ['downloads', 'Downloads', IC('downloads')], ['trash', 'Trash', IC('trash')]];
+  const DOCK = [['lucent', 'Lucent', 'assets/icon-256.png?v=256'], ['files', 'Finder', IC('finder')], ['browser', 'Safari', IC('safari')], ['chat', 'Messages', IC('messages')], ['music', 'Music', IC('music')], ['photos', 'Photos', IC('photos')], ['notes', 'Notes', IC('notes')], ['terminal', 'Terminal', IC('terminal')], ['games', 'Games', IC('games')], null, ['downloads', 'Downloads', IC('downloads')], ['trash', 'Trash', IC('trash')]];
   const ICON = {
     play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>',
     pause: '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>',
@@ -67,11 +67,11 @@
     <div class="wall" id="wall"></div>
     <div class="lock" id="lock" role="button" tabindex="0" aria-label="Unlock the demo Mac">
       <div style="display:grid;justify-items:center"><div class="date" id="lkDate"></div><div class="time" id="lkTime"></div></div>
-      <div class="who"><div class="pic" id="lkPic"><div class="av"><img src="assets/logo.svg?v=240" alt=""></div></div><div class="name">Lucent</div><div class="hint">Click to unlock</div></div>
+      <div class="who"><div class="pic" id="lkPic"><div class="av"><img src="assets/logo.svg?v=256" alt=""></div></div><div class="name">Lucent</div><div class="hint">Click to unlock</div></div>
     </div>
     <div class="desk" id="desk">
       <div class="menubar" id="menubar">
-        <img class="lotus" src="assets/icon-64.png?v=240" alt="">
+        <img class="lotus" src="assets/icon-64.png?v=256" alt="">
         <span class="mi" data-menu="lucent"><b>Lucent</b></span><span class="mi">File</span><span class="mi">Edit</span><span class="mi">View</span><span class="mi">Window</span><span class="mi">Help</span>
         <div class="right">
           <span class="bat"><span id="batPct">87%</span><svg viewBox="0 0 28 14" style="width:28px;height:14px"><rect x=".75" y=".75" width="23.5" height="12.5" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><rect id="batFill" x="2.6" y="2.6" width="17" height="8.8" rx="2" fill="#fff"/><path d="M25.8 5v4" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></svg></span>
@@ -380,11 +380,11 @@
   function appGo(tab) { if (appFrame) { const go = { walls: 'home', dock: 'settings', island: 'settings', widgets: 'widgets' }[tab] || tab; try { appFrame.contentWindow.postMessage({ lucentHost: 1, go }, '*'); } catch (e) { /* loading */ } } }
   const BUILD = {
     lucent(c, el, tab) {
-      c.innerHTML = '<div class="appwrap"><div class="apploading"><img src="assets/icon-256.png?v=240" alt=""><span>Opening Lucent…</span></div><iframe title="Lucent, a small preview of the app" src="app/index.html?v=253" loading="eager"></iframe></div>';
+      c.innerHTML = '<div class="appwrap"><div class="apploading"><img src="assets/icon-256.png?v=256" alt=""><span>Opening Lucent…</span></div><iframe title="Lucent, a small preview of the app" src="app/index.html?v=256" loading="eager"></iframe></div>';
       appFrame = $('iframe', c);
       appFrame.addEventListener('load', () => { c.querySelector('.apploading').classList.add('gone'); if (tab && tab !== 'walls') setTimeout(() => appGo(tab), 600); });
     },
-    music(c) { c.innerHTML = `<div class="cover"><img src="assets/logo.svg?v=240" alt=""></div><div class="meta"><b>Afterglow</b><span>Lucent, original music</span></div><div class="tl"><i></i></div><div class="ctl"><button type="button" data-a="prev" aria-label="Start again">${ICON.prev}</button><button type="button" class="main" data-a="toggle" aria-label="Play">${ICON.play}</button><button type="button" data-a="next" aria-label="Next">${ICON.next}</button></div>`; paintMusic(); },
+    music(c) { c.innerHTML = `<div class="cover"><img src="assets/logo.svg?v=256" alt=""></div><div class="meta"><b>Afterglow</b><span>Lucent, original music</span></div><div class="tl"><i></i></div><div class="ctl"><button type="button" data-a="prev" aria-label="Start again">${ICON.prev}</button><button type="button" class="main" data-a="toggle" aria-label="Play">${ICON.play}</button><button type="button" data-a="next" aria-label="Next">${ICON.next}</button></div>`; paintMusic(); },
     notes(c) {
       const T = [['lock', 'Unlock the screen'], ['notch', 'Hover the notch, then click it'], ['widget', 'Drag a widget somewhere else'], ['dock', 'Open something from the Dock'], ['walls', 'Change the wallpaper in Lucent'], ['right', 'Right-click the desktop']];
       c.innerHTML = `<div class="body"><h5>Things to try</h5>${T.map(([id, t]) => `<label class="${done.has(id) ? 'done' : ''}" data-todo="${id}"><input type="checkbox" ${done.has(id) ? 'checked' : ''} tabindex="-1"><span>${t}</span></label>`).join('')}</div>`;
@@ -467,7 +467,7 @@
     const show = (where) => {
       $$('.fl-side button', c).forEach((b) => b.classList.toggle('on', b.dataset.place === where));
       const files = where === 'walls' ? STILLS.map((w) => ({ n: `${w.name}.jpg`, img: w.thumb, w: w.id }))
-        : where === 'down' ? [{ n: 'Lucent-mac-apple-silicon.dmg', ic: 'assets/icon-256.png?v=240', act: 'dmg' }, { n: 'Afterglow.mp3', ic: IC('music'), act: 'song' }, { n: 'install.sh', ic: IC('terminal'), act: 'sh' }]
+        : where === 'down' ? [{ n: 'Lucent-mac-apple-silicon.dmg', ic: 'assets/icon-256.png?v=256', act: 'dmg' }, { n: 'Afterglow.mp3', ic: IC('music'), act: 'song' }, { n: 'install.sh', ic: IC('terminal'), act: 'sh' }]
           : where === 'music' ? [{ n: 'Afterglow.mp3', ic: IC('music'), act: 'song' }] : [{ n: 'my setup.png', img: current ? current.thumb || current.image : '', act: 'shot' }];
       $('.fl-path', c).textContent = { walls: 'Wallpapers', down: 'Downloads', desk: 'Desktop', music: 'Music' }[where];
       $('.fl-grid', c).innerHTML = files.map((f) => `<button type="button" class="fl-f" ${f.w ? `data-wall="${f.w}"` : ''} ${f.act ? `data-act="${f.act}"` : ''}><span class="fl-ic"${f.img ? ` style="background-image:url('${f.img}')"` : ''}>${f.ic ? `<img src="${f.ic}" alt="">` : ''}</span><span class="fl-n">${esc(f.n)}</span></button>`).join('');
@@ -488,7 +488,7 @@
   // ---- Browser: any page can become the wallpaper
   const SITES = [['fluid', 'Fluid simulation'], ['globe', 'Night globe'], ['net', 'Neon net'], ['lagoon', 'Lagoon'], ['contours', 'Contours'], ['rings', 'Orbit rings']];
   function buildBrowser(c) {
-    c.innerHTML = `<div class="br-bar"><span class="br-nav">‹ ›</span><form class="br-url"><input type="text" spellcheck="false" autocomplete="off" aria-label="Address" placeholder="Search or type a link"></form><button type="button" class="br-set" data-a="setweb"><img src="assets/icon-64.png?v=240" alt="">Set as wallpaper</button></div>
+    c.innerHTML = `<div class="br-bar"><span class="br-nav">‹ ›</span><form class="br-url"><input type="text" spellcheck="false" autocomplete="off" aria-label="Address" placeholder="Search or type a link"></form><button type="button" class="br-set" data-a="setweb"><img src="assets/icon-64.png?v=256" alt="">Set as wallpaper</button></div>
       <div class="br-page"><div class="br-start"><h3>Favourites</h3><div class="br-favs">${SITES.map(([id, n]) => `<button type="button" data-site="${id}"><span style="background-image:url('walls/thumbs/${id}.webp?${V}')"></span>${esc(n)}</button>`).join('')}</div><p>Open a page, then press <b>Set as wallpaper</b>. That’s Lucent’s “paste a link” wallpaper: the page keeps running behind your windows.</p></div><iframe title="Web page" hidden referrerpolicy="no-referrer"></iframe></div>`;
     const f = $('iframe', c); const inp = $('input', c); let cur = '';
     const go = (u, label) => {
@@ -536,7 +536,7 @@
       termStop(); out.textContent = ''; const p = line('you@MacBook ~ % ', 'pr'); let i = 0;
       const type = () => { if (i <= CMD.length) { p.textContent = `you@MacBook ~ % ${CMD.slice(0, i++)}`; termT.push(setTimeout(type, calm ? 0 : 18)); } else steps(); };
       const steps = () => {
-        const seq = [['Downloading Lucent for Apple silicon Macs…', 500], ['bar', 300], ['Replacing the Lucent in /Applications…', 2200], ['', 500], ['✓ Lucent 2.5.5 is in /Applications. Opening it now.', 400, 'ok'], ['you@MacBook ~ % ', 600, 'pr']];
+        const seq = [['Downloading Lucent for Apple silicon Macs…', 500], ['bar', 300], ['Replacing the Lucent in /Applications…', 2200], ['', 500], ['✓ Lucent 2.5.6 is in /Applications. Opening it now.', 400, 'ok'], ['you@MacBook ~ % ', 600, 'pr']];
         let t = 0;
         for (const [txt, ms, cls] of seq) {
           t += ms;
@@ -598,7 +598,7 @@
   function toggleStack(it) {
     if (stack) { stack.remove(); stack = null; return; }
     stack = document.createElement('div'); stack.className = 'stack';
-    const items = [['Lucent-mac-apple-silicon.dmg', 'assets/icon-256.png?v=240', 'dmg'], ['Afterglow.mp3', IC('music'), 'song'], ['install.sh', IC('terminal'), 'sh'], ['Wallpapers', IC('files'), 'files']];
+    const items = [['Lucent-mac-apple-silicon.dmg', 'assets/icon-256.png?v=256', 'dmg'], ['Afterglow.mp3', IC('music'), 'song'], ['install.sh', IC('terminal'), 'sh'], ['Wallpapers', IC('files'), 'files']];
     stack.innerHTML = items.map(([n, ic], i) => `<button type="button" data-st="${items[i][2]}" style="--i:${i}"><img src="${ic}" alt=""><span>${esc(n)}</span></button>`).join('');
     $('#desk').appendChild(stack);
     const r = it.getBoundingClientRect(); const v = vs.getBoundingClientRect();
@@ -681,7 +681,7 @@
   let toastT = null;
   function toast(title, body) {
     const t = $('#toast');
-    t.innerHTML = `<img src="assets/icon-64.png?v=240" alt=""><div><b>${esc(title)}</b>${esc(body || '')}</div>`;
+    t.innerHTML = `<img src="assets/icon-64.png?v=256" alt=""><div><b>${esc(title)}</b>${esc(body || '')}</div>`;
     t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200);
   }
 

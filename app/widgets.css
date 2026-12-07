@@ -1,6 +1,11 @@
 /* Lucent widget styles (shared). Widgets are laid out at natural size and scaled by transform. */
 .lw-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .lw-layer.lw-editable, .lw-layer.lw-interactive { pointer-events: auto; }
+/* When the wallpaper itself is interactive (TikTok, a website or YouTube), let clicks fall through
+   the empty parts of the widget layer to the page underneath. Widgets still take their own clicks. */
+body.has-url .lw-layer.lw-editable, body.yt-interact .lw-layer.lw-editable,
+body.has-url .lw-layer.lw-interactive, body.yt-interact .lw-layer.lw-interactive { pointer-events: none; }
+.lw-layer .lw { pointer-events: auto; }
 .lw {
   position: absolute; transform-origin: 0 0; box-sizing: border-box;
   color: var(--wfg, #fff); font-family: var(--wfont); border-radius: var(--wrad, 22px);
@@ -158,6 +163,23 @@
 .lw-wx .days div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .lw-wx .days svg { font-size: 18px; }
 .lw-wx .days span { opacity: .6; }
+
+/* ---- location map (paper map card with a pin) ---- */
+.lw-loc { position: absolute; inset: -18px -20px; background: #eae7df; color: #16130f; overflow: hidden; border-radius: inherit; }
+.lw-loc-map { position: absolute; inset: 0; }
+.lw-loc-map::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 56%; background: linear-gradient(180deg, rgba(234,231,223,0) 0%, rgba(234,231,223,.82) 56%, rgba(234,231,223,.97) 100%); pointer-events: none; }
+.lw-loc-map svg { width: 100%; height: 100%; display: block; }
+.lw-loc-pin { position: absolute; left: 50%; top: 34%; translate: -50% -50%; width: 26px; height: 26px; display: grid; place-items: center; z-index: 1; }
+.lw-loc-pin i { position: absolute; inset: 0; border-radius: 50%; background: rgba(20,18,14,.16); animation: lwLocPing 2.6s ease-out infinite; }
+.lw-loc-pin b { position: relative; width: 13px; height: 13px; border-radius: 50% 50% 50% 0; background: #16130f; rotate: -45deg; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.lw-loc-pin b::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: #eae7df; }
+@keyframes lwLocPing { 0% { scale: .5; opacity: .8; } 100% { scale: 2.6; opacity: 0; } }
+.lw-loc-info { position: absolute; left: 18px; right: 18px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; z-index: 2; }
+.lw-loc-label { font-size: 8.5px; font-weight: 750; letter-spacing: .24em; text-transform: uppercase; opacity: .5; margin-bottom: 3px; }
+.lw-loc-place { font-size: 27px; font-weight: 850; letter-spacing: .01em; line-height: .92; }
+.lw-loc-sub { font-size: 10.5px; font-weight: 600; opacity: .55; margin-top: 4px; }
+.lw-loc-coord { font-size: 10px; font-weight: 650; line-height: 1.35; text-align: right; opacity: .62; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .lw-loc-pin i { animation: none; opacity: .35; } }
 
 /* ---- animated text ---- */
 .lw-text .ch { display: inline-block; white-space: pre; }

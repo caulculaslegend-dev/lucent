@@ -30,13 +30,13 @@
         <div>
           <div class="panel"><h4>${ic('user')} Identity</h4>
             <div class="row" style="margin-bottom:14px"><button class="btn sm" id="pf-av">${ic('image')}Avatar…</button><button class="btn sm" id="pf-bn">${ic('image')}Banner…</button>${p.avatar ? '<button class="btn sm ghost" id="pf-avx">Remove avatar</button>' : ''}${p.banner ? '<button class="btn sm ghost" id="pf-bnx">Remove banner</button>' : ''}</div>
-            <div class="two"><div class="field"><label>Display name</label><input class="input" id="pf-name" value="${esc(p.name)}" placeholder="Brian"></div>${L.account && L.account.session ? `<div class="field"><label>Username</label><div class="input locked" title="Usernames are permanent">@${esc(L.account.username)} <span class="muted small">· permanent</span></div></div>` : `<div class="field"><label>Username</label><input class="input" id="pf-user" value="${esc(p.username)}" placeholder="yourname"></div>`}</div>
+            <div class="two"><div class="field"><label>Display name</label><input class="input" id="pf-name" value="${esc(p.name)}" placeholder="Brian"></div>${L.account && L.account.session ? `<div class="field"><label>Username</label><div class="input locked" style="display:flex;align-items:center;gap:8px"><span>@${esc(L.account.username)}</span><button class="btn sm" type="button" id="pf-rename" style="margin-left:auto">Change · $1.99</button></div><span class="muted small">Your old username is retired forever after a change.</span></div>` : `<div class="field"><label>Username</label><input class="input" id="pf-user" value="${esc(p.username)}" placeholder="yourname"></div>`}</div>
             <div class="field"><label>Bio</label><textarea class="input" id="pf-bio" rows="3" placeholder="building cool stuff ✦">${esc(p.bio)}</textarea></div>
             <div class="field"><label>Location</label><input class="input" id="pf-loc" value="${esc(p.location)}" placeholder="Australia"></div>
             <div class="set-row"><div class="txt"><b>Typewriter bio</b><span>Types your bio out letter by letter</span></div>${L.switchHTML('pf-tw', p.bioTypewriter)}</div>
           </div>
           <div class="panel"><h4>${ic('palette')} Look</h4>
-            <div class="field"><label>Accent</label><div class="color"><input type="color" id="pf-acc" value="${p.accent}"><div class="swatches">${['#8b7bff', '#3ee0d0', '#ff5c8a', '#ffb44d', '#4ade80', '#4d96ff', '#ffffff', '#f43f5e'].map((c) => `<span class="swatch" data-acc="${c}" style="background:${c}"></span>`).join('')}</div></div></div>
+            <div class="field"><label>Accent</label><div class="color"><input type="color" id="pf-acc" value="${p.accent}"><div class="swatches">${['#8b7bff', '#3ee0d0', '#ff5c8a', '#ffb44d', '#4ade80', '#4d96ff', '#ffffff', '#f43f5e'].map((c) => `<span class="swatch" data-acc="${c}" style="background:${c};border-radius:50%"></span>`).join('')}</div></div></div>
             <div class="two"><div class="field"><label>Name effect</label><select class="select" id="pf-ne">${['none', 'glow', 'rainbow', 'sparkle'].map((x) => `<option ${p.nameEffect === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div class="field"><label>Background effect</label><select class="select" id="pf-be">${window.LucentFX.TYPES.map((x) => `<option ${p.bgEffect === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
             <div class="field"><label>Glow</label>${L.rangeHTML('pf-glow', p.glow, 0, 1, 0.05, (v) => Math.round(v * 100) + '%')}</div>
             <div class="field"><label>Card opacity</label>${L.rangeHTML('pf-co', p.cardOpacity, 0, 0.95, 0.05, (v) => Math.round(v * 100) + '%')}</div>
@@ -56,6 +56,27 @@
 
     const q = (s) => root.querySelector(s);
     const bindText = (id, key) => { q(id).oninput = (e) => save({ [key]: e.target.value }); };
+    const rb = q('#pf-rename');
+    if (rb) rb.onclick = () => {
+      const A = L.account; if (!A || !A.session) return L.auth && L.auth.show('login');
+      const m = L.modal(`<div class="onb" style="text-align:left"><h2 style="font-size:24px">Change your username</h2><p class="muted">$1.99, once. The old username is retired and can never be claimed again.</p><label class="field"><span>New username</span><input class="input" id="rnName" maxlength="18" placeholder="yourname"></label><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn" data-close>Cancel</button><button class="btn primary" id="rnGo">Change username</button></div></div>`, { size: 'sm' });
+      const input = m.el.querySelector('#rnName'); const go = m.el.querySelector('#rnGo');
+      setTimeout(() => input.focus(), 60);
+      input.oninput = () => { input.value = input.value.toLowerCase().replace(/[^a-z0-9_.]/g, ''); };
+      go.onclick = async () => {
+        const name = input.value.trim();
+        if (!name) return L.toast('Type a username first', 'err');
+        go.disabled = true;
+        try { await A.renameUsername(name); L.toast('Username changed to @' + name); m.close(); L.go('profile'); }
+        catch (e) {
+          go.disabled = false;
+          if (/Buy a username change/i.test(e.message)) {
+            try { await L.shop.buy('username-change'); L.toast('After paying, press Change again and pick the new name'); m.close(); }
+            catch (err) { L.toast(err.message, 'err'); }
+          } else L.toast(e.message, 'err');
+        }
+      };
+    };
     bindText('#pf-name', 'name'); if (q('#pf-user')) bindText('#pf-user', 'username'); bindText('#pf-bio', 'bio'); bindText('#pf-loc', 'location'); bindText('#pf-music', 'music');
     q('#pf-tw').onchange = (e) => save({ bioTypewriter: e.target.checked });
     q('#pf-acc').oninput = (e) => save({ accent: e.target.value });

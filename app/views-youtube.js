@@ -6,8 +6,13 @@
   let el = null; let st = null; let offMedia = null; let tick = null;
   const TALL_TOPICS = new Set(['shorts']);
 
+  // YouTube's hqdefault is only 480×360 and looks soft on a Retina display. Ask for the 1280×720
+  // maxres version and keep hqdefault as the second background layer, which paints if maxres is missing.
+  const hdThumb = (v) => v.id ? `https://i.ytimg.com/vi/${v.id}/maxresdefault.jpg` : v.thumb;
+  const thumbCSS = (v) => `background-image:url('${esc(hdThumb(v))}'),url('${esc(v.thumb)}'); background-size:cover; background-position:center;`;
+
   const cardHTML = (v, i) => `<div class="yt-card${v.tall ? ' tall' : ''}" data-i="${i}" style="--i:${i % 24}">
-      <div class="yt-thumb" style="background-image:url('${esc(v.thumb)}')">
+      <div class="yt-thumb" style="${thumbCSS(v)}">
         ${v.live ? '<span class="yt-badge live">LIVE</span>' : v.length ? `<span class="yt-badge">${esc(v.length)}</span>` : ''}
         <div class="yt-hover"><button class="yt-play" data-a="play" title="Play as wallpaper">${ic('play')}</button><button class="yt-mini" data-a="pip" title="Play in a corner over your wallpaper">${ic('copy')}</button></div>
       </div>
@@ -18,7 +23,7 @@
     if (!n || !n.active || !n.current) return '';
     const c = n.current;
     return `<div class="yt-now">
-      <div class="art" style="background-image:url('${esc(c.thumb)}')"><i class="eqb${n.playing ? ' on' : ''}"><b></b><b></b><b></b></i></div>
+      <div class="art" style="${thumbCSS(c)}"><i class="eqb${n.playing ? ' on' : ''}"><b></b><b></b><b></b></i></div>
       <div class="meta"><div class="lbl">On your wallpaper${n.ad ? ' · <b class="yt-ad-tag">AD · skipping</b>' : ''}</div><div class="t">${esc(c.title)}</div><div class="c">${esc(c.channel || 'YouTube')}</div></div>
       <div class="ctl">
         <button data-n="prev" title="Previous">${ic('prev')}</button>
@@ -38,13 +43,15 @@
     const state = await api('yt:get');
     st = { tab: params.q ? 'search' : (params.tab || 'foryou'), q: params.q || '', items: [], gen: 0, topics, state };
     root.innerHTML = `<div class="page yt-page">
-      <div class="page-head"><div><h1 class="page-title">YouTube <span class="grad-text">wallpapers</span></h1><p class="page-sub">Your feed, playing on your desktop. Pick a video and the next one starts by itself. Its song shows up in your Dynamic Island. Ads are detected and skipped for you.</p></div>
+      <div class="page-head"><div><h1 class="page-title">YouTube <span class="grad-text">wallpapers</span></h1><p class="page-sub">Your feed, playing on your desktop. Pick a video and the next one starts by itself. Its song shows up in your Dynamic Island. Unavailable videos are skipped, captions stay off unless you turn them on, and you can sign in to use your own account (Premium plays without ads).</p></div>
         <div class="row"><button class="btn" id="ytWatch">${ic('cursor')}Watch & interact</button><button class="btn primary" id="ytFeed">${ic('play')}Play this feed</button></div></div>
       <div id="ytNow"></div>
       <div id="ytPick"></div>
       <div class="ws-bar">
         <label class="ws-search">${ic('search')}<input id="ytQ" placeholder="Search YouTube" value="${esc(st.q)}" spellcheck="false"></label>
         <div class="seg" id="ytFit"><button data-v="cover" class="${state.fit !== 'contain' ? 'on' : ''}">Fill screen</button><button data-v="contain" class="${state.fit === 'contain' ? 'on' : ''}">Whole video</button></div>
+        <button class="btn sm" id="ytCc" title="Captions off by default">CC</button>
+        <button class="btn sm" id="ytAcct">${state.signedIn ? 'Sign out' : 'Sign in'}</button>
       </div>
       <div class="chips" id="ytTabs">${[['foryou', 'For you'], ...Object.entries(topics)].map(([k, n]) => `<button class="chip${k === st.tab ? ' on' : ''}" data-t="${k}">${esc(n)}</button>`).join('')}</div>
       <div class="yt-grid" id="ytGrid"></div>
@@ -53,6 +60,12 @@
     q('#ytTabs').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; st.tab = b.dataset.t; st.q = ''; q('#ytQ').value = ''; root.querySelectorAll('#ytTabs .chip').forEach((x) => x.classList.toggle('on', x === b)); load(); };
     q('#ytQ').onkeydown = (e) => { if (e.key === 'Enter' && e.target.value.trim()) { st.tab = 'search'; st.q = e.target.value.trim(); root.querySelectorAll('#ytTabs .chip').forEach((x) => x.classList.remove('on')); load(); } };
     q('#ytFit').onclick = async (e) => { const b = e.target.closest('[data-v]'); if (!b) return; root.querySelectorAll('#ytFit button').forEach((x) => x.classList.toggle('on', x === b)); await api('yt:set', { fit: b.dataset.v }); };
+    q('#ytCc').classList.toggle('on', !!state.captions);
+    q('#ytCc').onclick = async () => { const on = !st.state.captions; await api('yt:set', { captions: on }); st.state.captions = on; q('#ytCc').classList.toggle('on', on); L.toast(on ? 'Captions on' : 'Captions off'); };
+    q('#ytAcct').onclick = async () => {
+      if (st.state.signedIn) { await api('yt:signout'); st.state.signedIn = false; q('#ytAcct').textContent = 'Sign in'; }
+      else { await api('yt:signin'); L.toast('Sign in in the window that just opened'); }
+    };
     q('#ytFeed').onclick = () => { if (st.items.length) play(0); };
     q('#ytWatch').onclick = async () => {
       const active = st.state && st.state.active;
@@ -78,7 +91,8 @@
     q('#ytNow').addEventListener('input', (e) => { if (e.target.dataset.n === 'vol') api('yt:set', { volume: +e.target.value }); });
     paintPicker(); refreshNow();
     offMedia = window.lucent.on('media', () => refreshNow());
-    tick = setInterval(refreshNow, 4000);
+    // The now-playing bar only needs to keep up with track changes, not redraw every second.
+    tick = setInterval(() => { if (!document.hidden) refreshNow(); }, 6000);
     load();
   }
 
@@ -102,6 +116,10 @@
   async function refreshNow() {
     if (!el) return;
     st.state = await api('yt:get');
+    const acct = el.querySelector('#ytAcct');
+    if (acct) acct.textContent = st.state.signedIn ? 'Sign out' : 'Sign in';
+    const cc = el.querySelector('#ytCc');
+    if (cc) cc.classList.toggle('on', !!st.state.captions);
     const box = el.querySelector('#ytNow'); if (!box) return;
     const vol = box.querySelector('input[data-n=vol]');
     if (vol && document.activeElement === vol) return;

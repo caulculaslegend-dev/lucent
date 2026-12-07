@@ -20,6 +20,9 @@
     { id: 'laceframe', name: 'Soft lace', slot: 'frame', set: 'frames', blurb: 'A lace border, a bow and floating hearts' },
     { id: 'crtframe', name: 'CRT', slot: 'frame', set: 'frames', blurb: 'Scanlines, a green glow and a CRT edge' },
     { id: 'chromeframe', name: 'Liquid chrome', slot: 'frame', set: 'frames', blurb: 'A spinning chrome rim with a mirror shine' },
+    { id: 'holoframe', name: 'Holo foil', slot: 'frame', set: 'frames', blurb: 'An iridescent foil edge with a moving shine' },
+    { id: 'neonframe', name: 'Neon night', slot: 'frame', set: 'frames', blurb: 'A dark rim lit by cyan and magenta neon' },
+    { id: 'glassframe', name: 'Frosted', slot: 'frame', set: 'frames', blurb: 'A clean frosted-glass edge with a soft glow' },
     // Round character frames cut from the game-avatar set. They float gently around the picture.
     // hx/hy is the centre of the transparent window inside each picture, and hd its width, both
     // measured from the artwork. They let the frame sit exactly around the avatar instead of guessing.
@@ -290,6 +293,14 @@
 .lx-crtframe::after{content:"";position:absolute;left:0;right:0;height:34%;background:linear-gradient(180deg,transparent,rgba(120,255,190,.12),transparent);animation:lxScan 3.4s linear infinite}
 @keyframes lxScan{0%{top:-35%}100%{top:105%}}
 .lx-chromeframe{padding:3px;background:conic-gradient(from var(--lxa,0deg),#fff,#6c7894,#eef6ff,#95a6c4,#fff,#5f6b85,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lxSpin 5.5s linear infinite;filter:drop-shadow(0 0 8px rgba(210,230,255,.55))}
+.lx-holoframe{padding:3px;background:conic-gradient(from var(--lxa,0deg),#ff8ec7,#ffd36b,#a6ff8a,#5ef0ff,#a98bff,#ff8ec7);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lxSpin 6s linear infinite;filter:drop-shadow(0 0 10px rgba(255,160,220,.45))}
+.lx-holoframe::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 46%,transparent 62%);background-size:220% 100%;animation:lxFoil 4.2s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}
+@keyframes lxFoil{0%,100%{background-position:140% 0}50%{background-position:-40% 0}}
+.lx-neonframe{background:radial-gradient(120% 120% at 50% 0%,rgba(0,0,0,0),rgba(0,0,0,.42));box-shadow:inset 0 0 0 2px rgba(90,240,255,.85),inset 0 0 0 5px rgba(255,80,200,.35),inset 0 0 26px rgba(90,240,255,.18),inset 0 0 60px rgba(255,80,200,.12),0 0 18px rgba(90,240,255,.4)}
+.lx-neonframe::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--lxa,0deg),#5ef0ff,#ff5fc8,#5ef0ff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lxSpin 5s linear infinite;opacity:.9}
+.lx-glassframe{border:1.5px solid rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 0 26px rgba(255,255,255,.12),0 0 24px rgba(180,220,255,.28);background:linear-gradient(140deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 42%,rgba(255,255,255,.10))}
+.lx-glassframe::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent)}
+.lx-glassframe::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,rgba(255,255,255,.06));border-radius:inherit}
 `;
   function ensureCSS(doc) {
     if (doc.getElementById('lx-css')) return;
@@ -506,6 +517,9 @@
         case 'laceframe': back.push(particles('hearts', seed + 5)); over.push('<div class="lx-pack lx-laceframe"><span class="lx-lace-bow">' + BOW + '</span></div>'); break;
         case 'crtframe': over.push('<div class="lx-pack lx-crtframe"></div>'); break;
         case 'chromeframe': over.push('<div class="lx-pack lx-chromeframe"></div>'); break;
+        case 'holoframe': over.push('<div class="lx-pack lx-holoframe"></div>'); break;
+        case 'neonframe': over.push('<div class="lx-pack lx-neonframe"></div>'); break;
+        case 'glassframe': over.push('<div class="lx-pack lx-glassframe"></div>'); break;
         case 'vinyl': over.push(VINYL); break;
         case 'pixelheart': over.push(PIXEL); break;
         case 'lights': over.push(lights(cw)); break;

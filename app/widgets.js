@@ -38,6 +38,7 @@
     date: { name: 'Date', w: 180, h: 180, props: {} },
     greeting: { name: 'Greeting', w: 460, h: 110, props: { name: '' } },
     weather: { name: 'Weather', w: 260, h: 150, props: { city: '', units: 'c' } },
+    location: { name: 'Location map', w: 300, h: 190, props: { place: 'Brooklyn', sub: 'Kings County, NY', lat: 40.6782, lng: -73.9442 } },
     nowplaying: { name: 'Now Playing', w: 360, h: 132, props: { onlyPlaying: true, controls: true, progress: true } },
     system: { name: 'System', w: 250, h: 120, props: {} },
     battery: { name: 'Battery', w: 150, h: 150, props: {} },
@@ -179,6 +180,42 @@
     return `<div class="lw-wx"><div class="top"><div><div class="city">${esc(d.city)}</div><div class="temp">${d.temp}°</div></div><div class="ico">${I[d.icon] || I.cloud}</div></div><div class="lw-sub">${esc(d.text)} · H ${d.hi}° L ${d.lo}°</div>${w.h >= 200 ? `<div class="days">${days}</div>` : ''}</div>`;
   }
 
+  function locationHTML(w) {
+    const p = w.props || {};
+    const place = String(p.place || 'Brooklyn').toUpperCase();
+    const sub = p.sub || '';
+    const lat = Number(p.lat); const lng = Number(p.lng);
+    const ns = Number.isFinite(lat) ? `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? 'N' : 'S'}` : '40.6782° N';
+    const ew = Number.isFinite(lng) ? `${Math.abs(lng).toFixed(4)}° ${lng >= 0 ? 'E' : 'W'}` : '73.9442° W';
+    // A soft paper map: blocks, streets, a park and a river, with a pin at the centre.
+    return `<div class="lw-loc">
+      <div class="lw-loc-map">
+        <svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="300" height="190" fill="#eae7df"/>
+          <path d="M0 0h300v52c-34 10-58 2-82 14s-46 6-66 20-38 10-58 4-34 2-50 10-30 6-44 2Z" fill="#d9ded8"/>
+          <path d="M232 0h68v190h-30c4-30-6-56-2-84s16-48 6-72-20-24-42-34Z" fill="#c9d6d3"/>
+          <g stroke="#f6f4ef" stroke-width="7" stroke-linecap="square">
+            <path d="M-10 34h330M-10 84h330M-10 134h330M-10 184h330"/>
+            <path d="M36 -10v210M96 -10v210M156 -10v210M216 -10v210M276 -10v210"/>
+          </g>
+          <g stroke="#cfcabf" stroke-width="1.4" stroke-dasharray="3 5" opacity=".9">
+            <path d="M-10 59h330M-10 109h330M-10 159h330M66 -10v210M126 -10v210M186 -10v210M246 -10v210"/>
+          </g>
+          <rect x="12" y="98" width="48" height="54" rx="6" fill="#cddcc7"/>
+          <rect x="168" y="20" width="40" height="44" rx="5" fill="#d7d3c7"/>
+          <g fill="#dedacf"><rect x="74" y="8" width="18" height="16" rx="2"/><rect x="104" y="42" width="22" height="20" rx="2"/><rect x="198" y="100" width="24" height="20" rx="2"/><rect x="30" y="160" width="26" height="18" rx="2"/><rect x="146" y="140" width="18" height="16" rx="2"/></g>
+          <text x="22" y="124" font-family="-apple-system, system-ui, sans-serif" font-size="7" font-weight="700" fill="#7c8a76" letter-spacing="1.4">PARK</text>
+          <path d="M0 176c44-10 66 6 104 2s58-16 96-12 66 18 100 12" fill="none" stroke="#b9c9c4" stroke-width="2"/>
+        </svg>
+        <div class="lw-loc-pin"><i></i><b></b></div>
+      </div>
+      <div class="lw-loc-info">
+        <div><div class="lw-loc-label">Your location</div><div class="lw-loc-place">${esc(place)}</div>${sub ? `<div class="lw-loc-sub">${esc(sub)}</div>` : ''}</div>
+        <div class="lw-loc-coord">${esc(ns)}<br>${esc(ew)}</div>
+      </div>
+    </div>`;
+  }
+
   function profileHTML(ctx) {
     const p = ctx.profile || {};
     return `<div class="lw-prof"><div class="av" style="${p.avatarUrl ? `background-image:url('${esc(p.avatarUrl)}')` : ''}">${p.avatarUrl ? '' : esc((p.name || 'L')[0] || 'L')}</div><div><div class="nm">${esc(p.name || 'Your name')}</div><div class="un">@${esc(p.username || 'username')}</div><div class="bio">${esc(p.bio || '')}</div></div></div>`;
@@ -198,6 +235,7 @@
       case 'date': return `<div class="lw-date"><div class="dow">${DAYS[now.getDay()]}</div><div class="num">${now.getDate()}</div><div class="mon">${MONTHS[now.getMonth()]}</div></div>`;
       case 'greeting': return greetingHTML(w, ctx, now);
       case 'weather': return weatherHTML(w, ctx, node);
+      case 'location': return locationHTML(w);
       case 'nowplaying': return nowPlayingHTML(w, ctx, interactive);
       case 'system': return systemHTML(ctx);
       case 'battery': return batteryHTML(ctx);

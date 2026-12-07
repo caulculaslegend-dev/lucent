@@ -3,8 +3,9 @@
   'use strict';
   const { api, $, $$, esc } = L;
   const W = window.LucentWidgets;
-  const EMOJI = { clock: '🕐', date: '📅', greeting: '👋', weather: '⛅', nowplaying: '🎵', system: '📊', battery: '🔋', calendar: '🗓️', notes: '📝', todo: '✅', countdown: '⏳', pomodoro: '🍅', photo: '🖼️', text: '🔤', links: '🔗', profile: '🪪' };
+  const EMOJI = { clock: '🕐', date: '📅', greeting: '👋', weather: '⛅', location: '📍', nowplaying: '🎵', system: '📊', battery: '🔋', calendar: '🗓️', notes: '📝', todo: '✅', countdown: '⏳', pomodoro: '🍅', photo: '🖼️', text: '🔤', links: '🔗', profile: '🪪' };
   let ctl = null; let list = []; let sel = null; let saveT = null; let lastLocal = 0; let el = null;
+  let paintMods = () => {};
 
   const uid = () => Math.random().toString(36).slice(2, 10);
   function save() { lastLocal = Date.now(); clearTimeout(saveT); saveT = setTimeout(() => api('widgets:set', list), 250); }
@@ -23,6 +24,12 @@
     const cur = L.currentItem();
     const bgUrl = cur && (cur.type === 'image' ? cur.fileUrl : cur.thumbUrl);
     const s = L.state.settings;
+    const REC = window.LUCENT_SOUNDPACKS || [];
+    const kOpts = [...REC.filter((p) => p.kind === 'key').map((p) => [p.id, p.name]), ['thock', 'Lucent Thocky'], ['cream', 'Lucent Creamy'], ['none', 'Off']];
+    const cOpts = [['soft', 'Soft'], ['glass', 'Glass'], ['retro', 'Retro'], ...REC.filter((p) => p.kind === 'click').map((p) => [p.id, p.name]), ['none', 'Off']];
+    const curK = s.keyPack || 'aula';
+    const curC = s.clickPack || (['soft', 'glass', 'retro'].includes(s.soundPack) ? s.soundPack : 'soft');
+    const o = (l, c) => l.map(([v, n]) => `<option value="${v}" ${c === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
     root.innerHTML = `<div class="page">
       <div class="page-head"><div><h1 class="page-title">Desktop <span class="grad-text">widgets</span></h1><p class="page-sub">Drag widgets to move them, pull the corner to resize, click one to customise it. Changes appear on your desktop instantly.</p></div>
         <div class="row"><button class="btn" id="w-reset">${ic('refresh')}Reset layout</button><button class="btn primary" id="w-desk">${ic('cursor')}Edit on desktop</button></div></div>
@@ -41,6 +48,20 @@
         </div>
         <div id="insp"></div>
       </div>
+      <h3 class="sec" style="margin-top:26px">${ic('sparkles')} Mods <span class="muted small" style="font-weight:500">— small extras that change how Lucent feels</span></h3>
+      <div class="mod-grid">
+        <button class="mod-card" id="w-keys"><i style="background:linear-gradient(135deg,#f4c46b,#b06b3a)"></i><b>Keyboard sounds ⌨️</b><span>Real key recordings for typing, plus a separate mouse-click pack</span></button>
+        <button class="mod-card" id="w-lowfx"><i style="background:linear-gradient(135deg,#9ca3af,#4b5563)"></i><b>Low effects</b><span>No glass blur, glow or heavy shadows — lighter on older Macs</span></button>
+        <button class="mod-card" id="w-rm"><i style="background:linear-gradient(135deg,#4d96ff,#3ee0d0)"></i><b>Reduce motion</b><span>Calmer transitions and no floating animation</span></button>
+      </div>
+      <div class="panel" id="w-keys-panel" style="margin-top:10px">
+        <div class="row" style="align-items:flex-start;gap:14px;flex-wrap:wrap">
+          <div style="flex:1;min-width:220px"><h4 style="margin:0 0 4px">${ic('volume')} Keyboard sounds</h4><p class="muted small" style="margin:0">Typing and clicking are separate. Keys use the keyboard pack, so they sound like keys; buttons and mouse clicks use the click pack. Recordings come from MechVibes community packs.</p></div>
+        </div>
+        <div class="set-row" style="margin-top:10px"><div class="txt"><b>Typing</b><span>Keyboard pack</span></div><select class="select" id="w-keypack" style="width:210px">${o(kOpts, curK)}</select></div>
+        <div class="set-row"><div class="txt"><b>Clicks</b><span>Mouse and button pack</span></div><select class="select" id="w-clickpack" style="width:210px">${o(cOpts, curC)}</select></div>
+        <div class="set-row"><div class="txt"><b>Test typing</b><span>Type in this box</span></div><input class="input" id="w-keytest" placeholder="Type here…" style="max-width:260px" autocomplete="off" spellcheck="false"></div>
+      </div>
     </div>`;
     ctl = W.mount(root.querySelector('#wlayer'), {
       widgets: list, screenW: d.bounds.width, screenH: d.bounds.height, editable: true, interactive: false, accent: s.accent,
@@ -52,6 +73,39 @@
     root.querySelector('#w-desk').onclick = () => api('interact:toggle');
     root.querySelector('#w-on').onchange = (e) => api('settings:set', { widgetsOn: e.target.checked });
     root.querySelector('#w-all').onchange = (e) => api('settings:set', { widgetsAllDisplays: e.target.checked });
+
+    // Small mods at the bottom. Keyboard sounds is the typing/click mod: it turns the sound
+    // engine on or off and lets you audition both packs right here.
+    const keysOn = () => L.state.settings.sounds !== false;
+    paintMods = () => {
+      const ss = L.state.settings;
+      root.querySelector('#w-keys').classList.toggle('on', keysOn());
+      root.querySelector('#w-lowfx').classList.toggle('on', !!ss.lowEffects);
+      root.querySelector('#w-rm').classList.toggle('on', !!ss.reduceMotion);
+      root.querySelector('#w-keypack').value = ss.keyPack || 'aula';
+      root.querySelector('#w-clickpack').value = ss.clickPack || (['soft', 'glass', 'retro'].includes(ss.soundPack) ? ss.soundPack : 'soft');
+    };
+    paintMods();
+    root.querySelector('#w-keys').onclick = () => {
+      api('settings:set', { sounds: !keysOn() });
+      setTimeout(paintMods, 140);
+    };
+    root.querySelector('#w-lowfx').onclick = () => { api('settings:set', { lowEffects: !L.state.settings.lowEffects }); setTimeout(paintMods, 140); };
+    root.querySelector('#w-rm').onclick = () => { api('settings:set', { reduceMotion: !L.state.settings.reduceMotion }); setTimeout(paintMods, 140); };
+    root.querySelector('#w-keypack').onchange = (e) => {
+      const v = e.target.value;
+      api('settings:set', { sounds: true, keyPack: v });
+      L.sfx.set({ on: true, keyPack: v });
+      setTimeout(() => L.sfx.play('key', true, { code: 'KeyA' }), 40);
+      setTimeout(paintMods, 140);
+    };
+    root.querySelector('#w-clickpack').onchange = (e) => {
+      const v = e.target.value;
+      api('settings:set', { sounds: true, clickPack: v });
+      L.sfx.set({ on: true, clickPack: v });
+      setTimeout(() => L.sfx.play('click', true), 40);
+      setTimeout(paintMods, 140);
+    };
     document.addEventListener('keydown', keyHandler);
     inspector();
   }
@@ -137,6 +191,7 @@
         <div class="set-row"><div class="txt"><b>Show seconds</b></div>${L.switchHTML('p-sec', p.seconds)}</div>
         <div class="set-row"><div class="txt"><b>Show date</b></div>${L.switchHTML('p-date', p.showDate)}</div>`;
       case 'weather': return `<div class="field"><label>City</label><input class="input" id="p-city" value="${esc(p.city || '')}" placeholder="e.g. Sydney"></div><div class="field"><label>Units</label><div class="seg" id="p-units"><button data-v="c" class="${p.units !== 'f' ? 'on' : ''}">°C</button><button data-v="f" class="${p.units === 'f' ? 'on' : ''}">°F</button></div></div><p class="muted small">Make the widget taller to show a 4-day forecast.</p>`;
+      case 'location': return `<div class="field"><label>Place</label><input class="input" id="p-place" value="${esc(p.place || 'Brooklyn')}" placeholder="Brooklyn"></div><div class="field"><label>Subtitle</label><input class="input" id="p-sub" value="${esc(p.sub || '')}" placeholder="Kings County, NY"></div><div class="two"><div class="field"><label>Latitude</label><input class="input" type="number" step="0.0001" id="p-lat" value="${p.lat == null ? '40.6782' : p.lat}"></div><div class="field"><label>Longitude</label><input class="input" type="number" step="0.0001" id="p-lng" value="${p.lng == null ? '-73.9442' : p.lng}"></div></div><p class="muted small">A paper map card with your pin and coordinates.</p>`;
       case 'notes': return `<div class="field"><label>Note</label><textarea class="input" id="p-text" rows="5">${esc(p.text || '')}</textarea></div>`;
       case 'todo': return `<div class="field"><label>Title</label><input class="input" id="p-title" value="${esc(p.title || '')}"></div><div class="field"><label>Tasks (one per line, start with [x] for done)</label><textarea class="input" id="p-items" rows="6">${esc((p.items || []).map((i) => `${i.done ? '[x] ' : ''}${i.t}`).join('\n'))}</textarea></div>`;
       case 'countdown': return `<div class="field"><label>Title</label><input class="input" id="p-title" value="${esc(p.title || '')}"></div><div class="field"><label>Counting down to</label><input class="input" type="datetime-local" id="p-dt" value="${esc(p.date || '')}"></div>`;
@@ -161,6 +216,10 @@
     on('#p-sec', 'onchange', (e) => upd(() => { p.seconds = e.target.checked; }));
     on('#p-date', 'onchange', (e) => upd(() => { p.showDate = e.target.checked; }));
     on('#p-city', 'onchange', (e) => upd(() => { p.city = e.target.value.trim(); }));
+    on('#p-place', 'oninput', (e) => upd(() => { p.place = e.target.value; }));
+    on('#p-sub', 'oninput', (e) => upd(() => { p.sub = e.target.value; }));
+    on('#p-lat', 'onchange', (e) => upd(() => { p.lat = Number(e.target.value); }));
+    on('#p-lng', 'onchange', (e) => upd(() => { p.lng = Number(e.target.value); }));
     on('#p-text', 'oninput', (e) => upd(() => { p.text = e.target.value; }));
     on('#p-title', 'oninput', (e) => upd(() => { p.title = e.target.value; }));
     on('#p-items', 'oninput', (e) => upd(() => { p.items = e.target.value.split('\n').filter((l) => l.trim()).map((l) => ({ done: /^\[x\]/i.test(l.trim()), t: l.trim().replace(/^\[x\]\s*/i, '') })); }));
@@ -180,6 +239,7 @@
     destroy() { if (ctl) ctl.destroy(); ctl = null; document.removeEventListener('keydown', keyHandler); },
     onState(s) {
       if (!ctl) return;
+      paintMods();
       if (Date.now() - lastLocal > 1200 && JSON.stringify(s.widgets) !== JSON.stringify(list)) { list = JSON.parse(JSON.stringify(s.widgets)); ctl.update(list, { selectedId: sel }); if (sel && !list.find((x) => x.id === sel)) { sel = null; inspector(); } }
       ctl.setData({ profile: s.profile });
     },

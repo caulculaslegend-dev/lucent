@@ -6,6 +6,9 @@
    effects) the element holding the display name. One accessory per slot is worn at a time. */
 (function () {
   'use strict';
+  // Image frames live next to this script: app/renderer/decor and website/assets/decor.
+  const SCRIPT = [...(document.scripts || [])].find((s) => /accessories\.js/.test(s.src || ''));
+  const IMG_BASE = SCRIPT ? SCRIPT.src.replace(/[^/]*$/, '') + 'decor/' : 'decor/';
   const LIST = [
     // The two originals stay exactly as they were.
     { id: 'frost', name: 'Frost', slot: 'frame', set: 'christmas', blurb: 'Frosty edges and slowly turning snowflakes' },
@@ -17,6 +20,20 @@
     { id: 'laceframe', name: 'Soft lace', slot: 'frame', set: 'frames', blurb: 'A lace border, a bow and floating hearts' },
     { id: 'crtframe', name: 'CRT', slot: 'frame', set: 'frames', blurb: 'Scanlines, a green glow and a CRT edge' },
     { id: 'chromeframe', name: 'Liquid chrome', slot: 'frame', set: 'frames', blurb: 'A spinning chrome rim with a mirror shine' },
+    { id: 'holoframe', name: 'Holo foil', slot: 'frame', set: 'frames', blurb: 'An iridescent foil edge with a moving shine' },
+    { id: 'neonframe', name: 'Neon night', slot: 'frame', set: 'frames', blurb: 'A dark rim lit by cyan and magenta neon' },
+    { id: 'glassframe', name: 'Frosted', slot: 'frame', set: 'frames', blurb: 'A clean frosted-glass edge with a soft glow' },
+    // Round character frames cut from the game-avatar set. They float gently around the picture.
+    // hx/hy is the centre of the transparent window inside each picture, and hd its width, both
+    // measured from the artwork. They let the frame sit exactly around the avatar instead of guessing.
+    { id: 'animalcat', name: 'Kitty', slot: 'ring', set: 'animals', img: 'animal-cat.png', hx: 0.5386, hy: 0.5587, hd: 0.4614, blurb: 'A pastel kitty ring with a little bell' },
+    { id: 'animalfrog', name: 'Pond frog', slot: 'ring', set: 'animals', img: 'animal-frog.png', hx: 0.4807, hy: 0.4936, hd: 0.4600, blurb: 'A bright green frog hugging your picture' },
+    { id: 'animalcatwings', name: 'Angel kitty', slot: 'ring', set: 'animals', img: 'animal-catwings.png', hx: 0.3979, hy: 0.5169, hd: 0.4143, blurb: 'A pink kitty ring with soft angel wings' },
+    { id: 'animalfox', name: 'Fox nap', slot: 'ring', set: 'animals', img: 'animal-fox.png', hx: 0.3136, hy: 0.5732, hd: 0.4229, blurb: 'A sleepy fox curled around the frame' },
+    { id: 'animalcatheart', name: 'Heart kitty', slot: 'ring', set: 'animals', img: 'animal-catheart.png', hx: 0.5643, hy: 0.4100, hd: 0.4586, blurb: 'A blue kitty ring with a glowing heart' },
+    { id: 'animalwitch', name: 'Little witch', slot: 'ring', set: 'animals', img: 'animal-witch.png', hx: 0.5314, hy: 0.5265, hd: 0.4586, blurb: 'A witch hat, a broom and a moonlit ring' },
+    { id: 'animalbat', name: 'Night bat', slot: 'ring', set: 'animals', img: 'animal-bat.png', hx: 0.3414, hy: 0.4703, hd: 0.4614, blurb: 'A dark bat ring with little red bows' },
+    { id: 'animalcrown', name: 'Crowned', slot: 'ring', set: 'animals', img: 'animal-crown.png', hx: 0.3071, hy: 0.5547, hd: 0.4243, blurb: 'A crowned fox ring with bright blue wings' },
     // Remade effects.
     { id: 'sakura', name: 'Sakura drift', slot: 'fx', set: 'effects', blurb: 'Pink petals floating past, slowly' },
     { id: 'confetti', name: 'Confetti', slot: 'fx', set: 'effects', blurb: 'A shower of confetti that never stops' },
@@ -27,6 +44,7 @@
   const SETS = [
     ['christmas', 'Originals', 'The two classic looks, unchanged'],
     ['frames', 'Frames', 'Six full-card borders with motion'],
+    ['animals', 'Animal frames', 'Eight round character frames that float gently'],
     ['effects', 'Effects', 'Petals, confetti, fireflies and vinyl']
   ];
 
@@ -96,6 +114,23 @@
 .lx-baubles b{position:absolute;left:50%;top:100%;width:calc(var(--z) * var(--u,1));height:calc(var(--z) * var(--u,1));margin-left:calc(var(--z) * var(--u,1) / -2);border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 7%,var(--c) 32%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .lx-baubles b::before{content:'';position:absolute;left:50%;top:-3px;width:36%;height:4px;margin-left:-18%;border-radius:1px;background:#d9b44a}
 @keyframes lxSwing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+/* image rings from the round character frame set */
+.lx-imgring{display:block;pointer-events:none;animation:lxImgFloat 6.4s ease-in-out infinite;transform-origin:50% 58%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4));will-change:transform}
+.lx-imgring img{width:100%;height:100%;object-fit:fill;display:block;user-select:none;-webkit-user-drag:none}
+.lx-imgring.lx-animalcat{animation-duration:6.2s}
+.lx-imgring.lx-animalfrog{animation-duration:5.6s;animation-delay:-1.1s}
+.lx-imgring.lx-animalcatwings{animation-duration:7.4s;animation-delay:-.6s}
+.lx-imgring.lx-animalfox{animation-duration:6.8s;animation-delay:-2s}
+.lx-imgring.lx-animalcatheart{animation-duration:5.9s;animation-delay:-.35s}
+.lx-imgring.lx-animalwitch{animation-duration:8.5s;transform-origin:52% 60%}
+.lx-imgring.lx-animalbat{animation-duration:5.2s;animation-delay:-1.6s}
+.lx-imgring.lx-animalcrown{animation-duration:7.8s;animation-delay:-.9s}
+@keyframes lxImgFloat{
+  0%,100%{transform:translateY(0) rotate(-1.3deg) scale(1)}
+  35%{transform:translateY(-5px) rotate(.7deg) scale(1.012)}
+  70%{transform:translateY(-2px) rotate(1.5deg) scale(1.006)}
+}
+@media (prefers-reduced-motion: reduce){.lx-imgring{animation:none}}
 .lx-mistle{position:absolute;left:50%;top:-2px;width:21%;margin-left:-10.5%;transform-origin:50% 0;animation:lxSway 3.2s ease-in-out infinite}
 /* frames */
 .lx-candy{position:absolute;inset:0;border-radius:inherit;padding:5px;background:repeating-linear-gradient(45deg,#e8202f 0 9px,#fff 9px 18px);background-size:25.46px 25.46px;animation:lxCandy 1.6s linear infinite;${MASK_RING}}
@@ -258,6 +293,14 @@
 .lx-crtframe::after{content:"";position:absolute;left:0;right:0;height:34%;background:linear-gradient(180deg,transparent,rgba(120,255,190,.12),transparent);animation:lxScan 3.4s linear infinite}
 @keyframes lxScan{0%{top:-35%}100%{top:105%}}
 .lx-chromeframe{padding:3px;background:conic-gradient(from var(--lxa,0deg),#fff,#6c7894,#eef6ff,#95a6c4,#fff,#5f6b85,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lxSpin 5.5s linear infinite;filter:drop-shadow(0 0 8px rgba(210,230,255,.55))}
+.lx-holoframe{padding:3px;background:conic-gradient(from var(--lxa,0deg),#ff8ec7,#ffd36b,#a6ff8a,#5ef0ff,#a98bff,#ff8ec7);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lxSpin 6s linear infinite;filter:drop-shadow(0 0 10px rgba(255,160,220,.45))}
+.lx-holoframe::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 46%,transparent 62%);background-size:220% 100%;animation:lxFoil 4.2s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}
+@keyframes lxFoil{0%,100%{background-position:140% 0}50%{background-position:-40% 0}}
+.lx-neonframe{background:radial-gradient(120% 120% at 50% 0%,rgba(0,0,0,0),rgba(0,0,0,.42));box-shadow:inset 0 0 0 2px rgba(90,240,255,.85),inset 0 0 0 5px rgba(255,80,200,.35),inset 0 0 26px rgba(90,240,255,.18),inset 0 0 60px rgba(255,80,200,.12),0 0 18px rgba(90,240,255,.4)}
+.lx-neonframe::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--lxa,0deg),#5ef0ff,#ff5fc8,#5ef0ff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lxSpin 5s linear infinite;opacity:.9}
+.lx-glassframe{border:1.5px solid rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 0 26px rgba(255,255,255,.12),0 0 24px rgba(180,220,255,.28);background:linear-gradient(140deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 42%,rgba(255,255,255,.10))}
+.lx-glassframe::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent)}
+.lx-glassframe::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,rgba(255,255,255,.06));border-radius:inherit}
 `;
   function ensureCSS(doc) {
     if (doc.getElementById('lx-css')) return;
@@ -474,6 +517,9 @@
         case 'laceframe': back.push(particles('hearts', seed + 5)); over.push('<div class="lx-pack lx-laceframe"><span class="lx-lace-bow">' + BOW + '</span></div>'); break;
         case 'crtframe': over.push('<div class="lx-pack lx-crtframe"></div>'); break;
         case 'chromeframe': over.push('<div class="lx-pack lx-chromeframe"></div>'); break;
+        case 'holoframe': over.push('<div class="lx-pack lx-holoframe"></div>'); break;
+        case 'neonframe': over.push('<div class="lx-pack lx-neonframe"></div>'); break;
+        case 'glassframe': over.push('<div class="lx-pack lx-glassframe"></div>'); break;
         case 'vinyl': over.push(VINYL); break;
         case 'pixelheart': over.push(PIXEL); break;
         case 'lights': over.push(lights(cw)); break;
@@ -503,6 +549,15 @@
     if (avatar && (pick.head || pick.ring)) {
       // Placed in the card (not inside the round, clipped avatar), sized and positioned from the avatar.
       const b = avatarBox(card, avatar);
+      if (pick.ring && pick.ring.img) {
+        // Frames are 700x622 with an off-centre window, so size and nudge them from the measured
+        // hole (hx/hy/hd) so the picture lands exactly inside the artwork instead of floating off.
+        const r = pick.ring; const ar = 622 / 700;
+        const s = b.w / (r.hd || 0.46);
+        const left = b.x + b.w / 2 - (r.hx != null ? r.hx : 0.5) * s;
+        const top = b.y + b.w / 2 - (r.hy != null ? r.hy : 0.5) * s * ar;
+        card.insertAdjacentHTML('beforeend', `<div class="lx-ring lx-imgring lx-${r.id}" style="left:${f1(left)}px;top:${f1(top)}px;width:${f1(s)}px;height:${f1(s * ar)}px"><img src="${IMG_BASE}${r.img}" alt=""></div>`);
+      }
       if (pick.ring && RING[pick.ring.id]) {
         const g = RING[pick.ring.id]; const s = b.w * g.s;
         card.insertAdjacentHTML('beforeend', `<div class="lx-ring lx-${pick.ring.id}" style="left:${f1(b.x + b.w / 2 - s / 2)}px;top:${f1(b.y + b.w / 2 - s / 2 + b.w * (g.dy || 0))}px;width:${f1(s)}px;height:${f1(s)}px">${g.html(seed)}</div>`);

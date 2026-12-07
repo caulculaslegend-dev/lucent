@@ -62,6 +62,18 @@
       if (error) throw new Error(friendly(error));
       return !!data;
     },
+    async renameUsername(raw) {
+      if (!this.session) throw new Error('Log in first.');
+      const name = String(raw || '').trim().toLowerCase();
+      const bad = this.validate(name); if (bad) throw new Error(bad);
+      const { data, error } = await this.client.rpc('rename_username', { new_name: name });
+      if (error) throw new Error(friendly(error));
+      if (this.profile) this.profile.username = name;
+      if (this.user) this.user.user_metadata = { ...(this.user.user_metadata || {}), username: name };
+      if (L.state && L.state.profile) L.state.profile.username = name;
+      this.emit();
+      return data;
+    },
     async signUp({ username, email, password }) {
       const name = String(username).trim().toLowerCase();
       const bad = this.validate(name); if (bad) throw new Error(bad);

@@ -40,7 +40,9 @@ body.scrolled #topbar, body:not([data-view="home"]) #topbar { background: color-
 .tb-btn:active { transform: scale(.94); }
 .tb-btn.on { background: #f2f2f4; color: #111; }
 .tb-btn .ic { width: 16px; height: 16px; }
-.tb-av i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; background: #3a3a3f center/cover; }
+.tb-av { padding: 0; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 0 0 2px rgba(255,255,255,.10), 0 0 0 4px color-mix(in srgb, var(--acc) 34%, transparent); }
+.tb-av:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.24), 0 0 0 2px rgba(255,255,255,.16), 0 0 0 4px color-mix(in srgb, var(--acc) 52%, transparent); }
+.tb-av i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 14px; background: #3a3a3f center/cover; }
 
 /* ---------- pages ---------- */
 #view { height: 100vh; overflow-y: auto; }

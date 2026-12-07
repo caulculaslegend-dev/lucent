@@ -67,14 +67,14 @@
   // ---------------------------------------------------------------- app state (what the desktop side normally sends)
   const DISPLAY = { id: '1', label: 'Built-in Retina Display', bounds: { x: 0, y: 0, width: 1440, height: 900 }, scale: 2, primary: true, current: null };
   const state = {
-    sys24: false, platform: 'darwin', arch: 'arm64', demo: true, version: '2.5.3',
+    sys24: false, platform: 'darwin', arch: 'arm64', demo: true, version: '2.5.6',
     settings: {
       accent: '#0a84ff', accent2: '#64d2ff', uiTheme: 'midnight', island: true, islandIdle: 'clock', launchAtLogin: true, pauseOnBattery: false,
       pauseFullscreen: true, noise: 0, hideAnime: true, lowEffects: false, batterySpoof: { enabled: false, level: 82, charging: false }, mod: '',
       muteVideos: true, videoVolume: 0.4, fps: 60, rotateMinutes: 0, rotateFrom: 'favorites', setSystemWallpaper: false, hideDesktopIcons: false,
       widgetsOn: true, widgetsAllDisplays: false, effect: { type: 'none', density: 0.5, color: '#ffffff', cursor: true }, parallax: 0,
-      pexelsKey: '', unsplashKey: '', shareBase: '', reduceMotion: false, sounds: false, soundPack: 'soft', soundVolume: 0.5, soundHover: false,
-      onboarded: true, authSkipped: true, seenVersion: '2.5.3', ytPicked: true, steamKey: '', wsSource: '', lastPublished: 0, autoUpdate: 'ask',
+      pexelsKey: '', unsplashKey: '', shareBase: '', reduceMotion: false, sounds: false, soundPack: 'soft', keyPack: 'aula', clickPack: 'soft', soundVolume: 0.5, soundHover: false,
+      onboarded: true, authSkipped: true, seenVersion: '2.5.6', ytPicked: true, steamKey: '', wsSource: '', lastPublished: 0, autoUpdate: 'ask',
       islandCfg: { modules: ['music', 'calendar', 'notes', 'ai', 'timer', 'weather', 'shelf', 'apps', 'mirror'], openOn: 'hover', actions: true, glow: true, city: '', ics: '', look: { shape: 'auto', width: 0, height: 0, radius: 0, gap: 8, ears: true, bg: 'black', outline: 'none', left: 'time', right: 'battery', clock24: null, seconds: false, textSize: 'm', font: 'system', motion: 'bouncy', wing: 0 } },
       standby: { enabled: false, minutes: 10 },
       dockCfg: { enabled: true, mode: 'desktop', position: 'bottom', size: 58, magnify: 1.6, style: 'glass', labels: true, autohide: false, replace: true, imported: true, dots: true, radius: 0 },
@@ -179,6 +179,9 @@
     'yt:skip': (d) => { if (!yt.queue.length) return false; yt.index = (yt.index + d + yt.queue.length) % yt.queue.length; return H['yt:play']({ items: yt.queue, index: yt.index }); },
     'yt:stop': () => { yt.active = false; yt.playing = false; yt.current = null; state.yt = { active: false, current: null }; up({ type: 'wall', restore: true }); broadcast(); return true; },
     'yt:set': (p) => { Object.assign(yt, p || {}); return clone(yt); },
+    'yt:account': () => ({ signedIn: !!yt.signedIn }),
+    'yt:signin': () => { up({ type: 'toast', title: 'YouTube sign-in', body: 'In the desktop app, this opens Google sign-in so YouTube Premium plays ad-free.' }); return { signedIn: false }; },
+    'yt:signout': () => { yt.signedIn = false; return { signedIn: false }; },
     'share:link': () => ({ url: `${SITE}u/you`, error: '' }),
     'share:preview': () => { up({ type: 'toast', title: 'Your page', body: 'In the app this opens your page in the browser.' }); return true; },
     'share:assets': () => ({}), 'share:exportPage': () => null, 'share:exportViewer': () => null,

@@ -20,10 +20,13 @@
     { id: 'minimal', n: 'Minimal', wh: { cats: '100', q: 'minimalism' } }
   ];
   L.EXPLORE_CATS = CATS;
-  const SUBS = { shared: 'Wallpapers people published from Lucent. Share your own from your Library: right-click a wallpaper, then Publish.', community: 'Wallhaven’s most-loved wallpapers — search anything, or pick a category.', collections: 'Free wallpapers picked from open collections. Every one is free to use and credited to who made it.', catalog: '7,400+ anime, gaming, movie and setup wallpapers from 千千壁纸 and Wallhaven. Browse instantly — the 1080p still or live clip downloads only when you set it.', free: 'Openly licensed pictures from Wikimedia Commons, NASA and Openverse.' };
+  const SUBS = { shared: 'Wallpapers people published from Lucent. Share your own from your Library: right-click a wallpaper, then Publish.', collections: 'Free wallpapers picked from open collections. Every one is free to use and credited to who made it.', catalog: '7,400+ wallpapers — games, cars, Minecraft, minimal art, films and live setups. Anime has its own tab. Browse instantly; the 1080p file downloads only when you set it.', free: 'Openly licensed pictures from Wikimedia Commons, NASA and Openverse.' };
   const COL_SETS = [['', 'All'], ['aesthetic', 'Aesthetic'], ['night', 'After dark'], ['abstract', 'Abstract & 3D'], ['illustrated', 'Illustrated'], ['scenery', 'Scenery']];
-  const CATALOG_CATS = [['', 'All 7,400+'], ['anime', 'Anime'], ['gaming', 'Gaming'], ['movies', 'Movies & TV'], ['cyberpunk', 'Cyberpunk'], ['cars', 'Cars'], ['space', 'Space'], ['city', 'City'], ['fantasy', 'Fantasy'], ['nature', 'Scenery'], ['minimal', 'Minimal'], ['abstract', 'Abstract'], ['cute', 'Cute'], ['interactive', 'Live']];
+  const CATALOG_CATS = [['', 'All'], ['gaming', 'Gaming'], ['minecraft', 'Minecraft'], ['cars', 'Cars'], ['minimal', 'Minimal'], ['movies', 'Movies & TV'], ['cyberpunk', 'Cyberpunk'], ['space', 'Space'], ['city', 'City'], ['nature', 'Scenery'], ['fantasy', 'Fantasy'], ['abstract', 'Abstract'], ['cute', 'Cute'], ['anime', 'Anime'], ['interactive', 'Live']];
   const SORTS = [['m1', 'Top this month', 'toplist', '1M'], ['m3', 'Top 3 months', 'toplist', '3M'], ['y1', 'Top this year', 'toplist', '1y'], ['all', 'Most favourited', 'favorites'], ['views', 'Most viewed', 'views'], ['new', 'Newest', 'date_added'], ['rand', 'Random', 'random']];
+  const CAT_SORTS = [['featured', 'Featured'], ['likes', 'Most liked'], ['new', 'Newest'], ['rand', 'Random']];
+  const CAT_TYPES = [['', 'All types'], ['image', 'Stills'], ['video', 'Live']];
+  const CAT_RES = [['0', 'Any size'], ['1920', '1080p+'], ['2560', '1440p+'], ['3840', '4K']];
   const LIVE_CATS = [['Popular', ''], ['Neon', 'neon lights'], ['Rain', 'rain window night'], ['Cyberpunk city', 'city night lights'], ['Lo-fi', 'cozy night'], ['Ocean', 'ocean waves'], ['Space', 'earth from space'], ['Abstract', 'abstract loop'], ['Fire', 'fireplace'], ['Clouds', 'clouds timelapse'], ['Aurora', 'aurora']];
 
   function freeSources(video) {
@@ -34,6 +37,91 @@
     return list;
   }
 
+  // ---------------------------------------------------------------- upload (+)
+  // Uploading is deliberately account-gated: a wallpaper has to belong to someone and be moderated.
+  // The file must be at least 1920×1080 so a card never turns into a blurry desktop.
+  function mediaSize(url, type) {
+    return new Promise((resolve) => {
+      if (type === 'video') {
+        const v = document.createElement('video');
+        v.preload = 'metadata'; v.muted = true;
+        v.onloadedmetadata = () => resolve({ w: v.videoWidth, h: v.videoHeight });
+        v.onerror = () => resolve({ w: 0, h: 0 });
+        v.src = url;
+      } else {
+        const im = new Image();
+        im.onload = () => resolve({ w: im.naturalWidth, h: im.naturalHeight });
+        im.onerror = () => resolve({ w: 0, h: 0 });
+        im.src = url;
+      }
+    });
+  }
+
+  function uploadWallpaper(el) {
+    const A = L.account;
+    const signedIn = !!(A && A.enabled && A.session);
+    let entry = null; let dim = { w: 0, h: 0 };
+    const m = L.modal(`<div class="onb up-modal"><div class="big-ic">${ic('upload')}</div><h2>Upload a wallpaper</h2>
+      <p class="muted">It appears in Explore. By default it is posted as Anonymous; turn that off to show your username.${signedIn ? '' : ' Uploads need a Lucent account — that is how a wallpaper keeps its maker’s name.'}</p>
+      ${signedIn ? '' : `<div class="up-account">${ic('user')}<div><b>Account required</b><span>Sign in or make an account to upload. You can choose your file and name now; we’ll ask you to sign in when you upload.</span></div><button class="btn sm" id="upSignin">Sign in</button></div>`}
+      <label class="field"><span>Wallpaper name</span><input class="input" id="upName" maxlength="80" placeholder="e.g. Rain on the Nürburgring"></label>
+      <div class="up-file" id="upFile"><div class="up-file-ic">${ic('image')}</div><div><b id="upFileName">Choose a picture or video</b><span id="upFileMeta">PNG, JPG, WEBP, MP4 or WEBM · at least 1920×1080</span></div><button class="btn sm" id="upPick">Browse…</button></div>
+      <label class="set-row" style="padding:0;border:0;margin:0 0 10px"><div class="txt"><b>Post as Anonymous</b><span>Your username stays off the card</span></div><input type="checkbox" id="upAnon"${L.state.settings.uploadAnon !== false ? ' checked' : ''}></label>
+      <div class="up-req"><span>${ic('check')}Name required</span><span>${ic('check')}1920×1080 minimum</span><span>${ic('check')}Account required</span><span>${ic('check')}You made it or have permission</span></div>
+      <div class="up-status" id="upStatus"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn" data-close>Cancel</button><button class="btn primary" id="upGo">${signedIn ? 'Upload wallpaper' : 'Sign in to upload'}</button></div></div>`, { size: 'sm' });
+    const q = (s) => m.el.querySelector(s);
+    const anon = q('#upAnon');
+    if (anon) anon.onchange = () => api('settings:set', { uploadAnon: anon.checked });
+    const status = (text, kind = '') => { const x = q('#upStatus'); x.className = `up-status ${kind}`; x.textContent = text; };
+    const valid = () => !!(entry && dim.w >= 1920 && dim.h >= 1080 && q('#upName').value.trim().length >= 2);
+    const check = () => {
+      if (!signedIn) { q('#upGo').disabled = false; return; }
+      q('#upGo').disabled = !valid();
+    };
+    q('#upName').oninput = check;
+    const goSignin = () => { m.close(); if (L.auth) L.auth.show('signup'); else L.toast('Accounts are not switched on in this copy yet', 'err'); };
+    const sb = q('#upSignin'); if (sb) sb.onclick = goSignin;
+    q('#upPick').onclick = async () => {
+      status('Opening your files…');
+      const added = await api('library:import');
+      const it = (added || []).find((x) => x && (x.type === 'image' || x.type === 'video'));
+      if (!it) { status('Choose a picture or video to upload.', 'err'); return; }
+      dim = await mediaSize(it.fileUrl || it.thumbUrl, it.type);
+      if (dim.w < 1920 || dim.h < 1080) {
+        entry = null;
+        status(`That one is ${dim.w || '?'}×${dim.h || '?'}. The minimum is 1920×1080, so it would look soft on a desktop.`, 'err');
+      } else {
+        entry = it;
+        q('#upFileName').textContent = it.title || 'Selected wallpaper';
+        q('#upFileMeta').textContent = `${dim.w}×${dim.h} · ${it.type === 'video' ? 'Live video' : 'Still image'} · ready`;
+        q('#upFile').classList.add('ok');
+        status(signedIn ? 'Looks good. Give it a name and upload.' : 'File and size are good. Sign in to finish.', 'ok');
+      }
+      if (!q('#upName').value.trim() && it.title) { q('#upName').value = it.title.slice(0, 80); }
+      check();
+    };
+    q('#upGo').onclick = async () => {
+      if (!signedIn) return goSignin();
+      if (!valid()) {
+        status(!entry ? 'Choose a file first.' : q('#upName').value.trim().length < 2 ? 'Give your wallpaper a name.' : 'That file is below 1920×1080.', 'err');
+        return;
+      }
+      q('#upGo').disabled = true;
+      try {
+        entry.author = q('#upAnon') && q('#upAnon').checked ? 'Anonymous' : ((L.account && L.account.username) || 'You');
+        await L.community.publish(entry, (step) => status(step));
+        status('Uploaded — it’s live in Explore.', 'ok');
+        L.toast('Your wallpaper is live in Explore');
+        setTimeout(() => m.close(), 900);
+      } catch (e) {
+        status(String(e.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'err');
+        q('#upGo').disabled = false;
+      }
+    };
+    setTimeout(() => q('#upName').focus(), 60);
+  }
+
   // Generic grid browser used by Explore (images) and Live (videos)
   function browser(video) {
     let st = null; let io = null;
@@ -41,33 +129,61 @@
     function render(el, params) {
       const q = params.q || '';
       const catIdx = params.cat ? Math.max(0, CATS.findIndex((c) => c.id === params.cat)) : 0;
-      st = { video, q, cat: catIdx, sort: params.sort || 'm1', mode: params.mode || 'catalog', shSort: params.mode === 'shared' && params.sort === 'top' ? 'top' : 'new', cset: 0, ccat: 0, noanime: !!L.state.settings.hideAnime, items: [], pages: {}, done: {}, loading: false, keyErr: null, gen: 0, seed: null, lcat: 0 };
+      const ccat = params.set ? Math.max(0, CATALOG_CATS.findIndex(([id]) => id === params.set)) : 0;
+      st = { video, q, cat: catIdx, sort: params.sort || 'm1', mode: params.mode === 'community' ? 'catalog' : (params.mode || 'catalog'), shSort: params.mode === 'shared' && params.sort === 'top' ? 'top' : 'new', cset: 0, ccat, csort: CAT_SORTS.some(([k]) => k === params.sort) ? params.sort : 'featured', forceSet: '', ctype: '', cres: 0, likedOnly: false, noanime: !!L.state.settings.hideAnime, items: [], pages: {}, done: {}, loading: false, keyErr: null, gen: 0, seed: null, lcat: 0 };
       el.innerHTML = `<div class="page">
         <div class="page-head">
           <div><h1 class="page-title">${q ? `“${esc(q)}”` : video ? 'Live wallpapers' : 'Explore'}</h1>
           <p class="page-sub" id="psub">${video ? 'Moving wallpapers. Hover a card to preview it, click to set it.' : SUBS[st.mode] || SUBS.community}</p></div>
-          <div class="row">
-            ${video ? '' : `<div class="seg" id="mode"><button data-m="catalog" class="${st.mode === 'catalog' ? 'on' : ''}">Popular</button><button data-m="community" class="${st.mode === 'community' ? 'on' : ''}">Wallhaven</button><button data-m="shared" class="${st.mode === 'shared' ? 'on' : ''}">Shared</button><button data-m="collections" class="${st.mode === 'collections' ? 'on' : ''}">Collections</button><button data-m="free" class="${st.mode === 'free' ? 'on' : ''}">Free license</button></div>
-            <select class="select" id="sort" style="width:170px">${SORTS.map(([k, n]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`}
+          <div class="row" style="gap:10px">
+            ${video ? '' : `<div class="seg" id="mode"><button data-m="catalog" data-csort="featured" class="${st.mode === 'catalog' && !st.forceSet && st.csort === 'featured' ? 'on' : ''}">Popular</button><button data-m="catalog" data-csort="new" class="${st.mode === 'catalog' && st.csort === 'new' ? 'on' : ''}">New</button><button data-m="catalog" data-set="interactive" class="${st.mode === 'catalog' && st.forceSet === 'interactive' ? 'on' : ''}">Live</button><button data-m="catalog" data-set="anime" class="${st.mode === 'catalog' && st.forceSet === 'anime' ? 'on' : ''}">Anime</button></div>
+            <div class="row" id="cfilter" style="gap:8px" ${st.mode === 'catalog' ? '' : 'hidden'}>
+              <select class="select" id="csort" style="width:140px" title="Sort">${CAT_SORTS.map(([k, n]) => `<option value="${k}" ${st.csort === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+              <select class="select" id="ctype" style="width:118px" title="Type">${CAT_TYPES.map(([k, n]) => `<option value="${k}" ${st.ctype === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+              <select class="select" id="cres" style="width:118px" title="Resolution">${CAT_RES.map(([k, n]) => `<option value="${k}" ${String(st.cres) === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+            </div>
+            <select class="select" id="sort" style="width:170px" ${st.mode === 'community' ? '' : 'hidden'}>${SORTS.map(([k, n]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
+            <button class="btn primary" id="up" title="Upload a wallpaper">${ic('upload')}Upload</button>`}
           </div>
         </div>
         ${video ? `<div class="chips" id="lcats">${LIVE_CATS.map(([n], i) => `<button class="chip${i === 0 ? ' on' : ''}" data-c="${i}">${n}</button>`).join('')}</div>
           ${L.state.settings.pexelsKey ? '' : `<div class="notice" style="margin:16px 0 4px">${ic('info')}<div style="flex:1">Most live wallpapers come from <b>Pexels</b>, which needs a free API key (about a minute to get). Until then you’ll see NASA’s space footage.</div><button class="btn sm" data-goto-settings>Add Pexels key</button></div>`}
           <div class="notice" style="margin:12px 0 4px">${ic('steam')}<div style="flex:1">Own <b>Wallpaper Engine</b>? Subscribe to the Workshop’s top wallpapers on Steam, then import them here — video and web wallpapers play natively.</div><button class="btn sm" id="ws-top">Top on Workshop</button><button class="btn sm" data-nav="engine">Import</button></div>`
-        : (q ? '' : `<div class="chips" id="cats"${st.mode === 'collections' || st.mode === 'shared' || st.mode === 'catalog' ? ' hidden' : ''}>${CATS.map((c, i) => `<button class="chip${i === catIdx ? ' on' : ''}" data-c="${i}">${c.n}</button>`).join('')}</div><div class="chips" id="ccats"${st.mode === 'catalog' ? '' : ' hidden'}>${CATALOG_CATS.map(([, n], i) => `<button class="chip${i === 0 ? ' on' : ''}" data-c="${i}">${n}</button>`).join('')}</div><div class="chips" id="noanimeRow"${st.mode === 'catalog' || st.mode === 'community' ? '' : ' hidden'} style="margin-top:8px"><button class="chip${st.noanime ? ' on' : ''}" id="noanimeBtn" title="Hide anime wallpapers from Explore and Home">${st.noanime ? '✓ ' : ''}No anime</button></div><div class="chips" id="csets"${st.mode === 'collections' ? '' : ' hidden'}>${COL_SETS.map(([, n], i) => `<button class="chip${i === 0 ? ' on' : ''}" data-c="${i}">${n}</button>`).join('')}</div><div class="chips" id="ssort"${st.mode === 'shared' ? '' : ' hidden'}><button class="chip${st.shSort === 'new' ? ' on' : ''}" data-s="new">Newest</button><button class="chip${st.shSort === 'top' ? ' on' : ''}" data-s="top">Most liked</button></div>`)}
+        : (q ? '' : `<div class="chips" id="cats"${st.mode === 'collections' || st.mode === 'shared' || st.mode === 'catalog' ? ' hidden' : ''}>${CATS.map((c, i) => `<button class="chip${i === catIdx ? ' on' : ''}" data-c="${i}">${c.n}</button>`).join('')}</div><div class="chips" id="ccats"${st.mode === 'catalog' ? '' : ' hidden'}>${CATALOG_CATS.map(([, n], i) => `<button class="chip${i === st.ccat ? ' on' : ''}" data-c="${i}">${n}</button>`).join('')}</div><div class="chips" id="noanimeRow"${st.mode === 'catalog' || st.mode === 'community' ? '' : ' hidden'} style="margin-top:8px"><button class="chip${st.noanime ? ' on' : ''}" id="noanimeBtn" title="Hide anime wallpapers from Explore and Home">${st.noanime ? '✓ ' : ''}No anime</button>${st.mode === 'catalog' ? `<button class="chip${st.likedOnly ? ' on' : ''}" id="likedBtn" title="Wallpapers you liked">${ic('heart')} Favourites${L.likes ? ` · ${L.likes.mine.size}` : ''}</button>` : ''}</div><div class="chips" id="csets"${st.mode === 'collections' ? '' : ' hidden'}>${COL_SETS.map(([, n], i) => `<button class="chip${i === 0 ? ' on' : ''}" data-c="${i}">${n}</button>`).join('')}</div><div class="chips" id="ssort"${st.mode === 'shared' ? '' : ' hidden'}><button class="chip${st.shSort === 'new' ? ' on' : ''}" data-s="new">Newest</button><button class="chip${st.shSort === 'top' ? ' on' : ''}" data-s="top">Most liked</button></div>`)}
         <div id="keynote"></div>
         <div class="grid" id="grid" style="margin-top:18px"></div>
         <div class="sentinel" id="sent"></div>
       </div>`;
       const on = (id, ev, fn) => { const x = el.querySelector(id); if (x) x[ev] = fn; };
-      on('#mode', 'onclick', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; st.mode = b.dataset.m; $$('#mode button', el).forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('#sort').disabled = st.mode !== 'community'; { const sh = (id, v) => { const x = el.querySelector(id); if (x) x.hidden = !v; }; sh('#cats', st.mode === 'community' || st.mode === 'free'); sh('#ccats', st.mode === 'catalog'); sh('#noanimeRow', st.mode === 'catalog' || st.mode === 'community'); sh('#csets', st.mode === 'collections'); sh('#ssort', st.mode === 'shared'); } const ps = el.querySelector('#psub'); if (ps) ps.textContent = SUBS[st.mode] || SUBS.community; reset(el); });
+      const showForMode = () => {
+        const sh = (id, v) => { const x = el.querySelector(id); if (x) x.hidden = !v; };
+        sh('#cats', st.mode === 'community' || st.mode === 'free');
+        sh('#ccats', st.mode === 'catalog');
+        sh('#cfilter', st.mode === 'catalog');
+        sh('#sort', st.mode === 'community');
+        sh('#noanimeRow', st.mode === 'catalog' || st.mode === 'community');
+        sh('#csets', st.mode === 'collections');
+        sh('#ssort', st.mode === 'shared');
+      };
+      on('#mode', 'onclick', (e) => {
+        const b = e.target.closest('[data-m]'); if (!b) return;
+        st.mode = b.dataset.m; st.csort = b.dataset.csort || 'featured'; st.forceSet = b.dataset.set || ''; st.likedOnly = false;
+        $$('#mode button', el).forEach((x) => x.classList.toggle('on', x === b));
+        showForMode();
+        const ps = el.querySelector('#psub'); if (ps) ps.textContent = SUBS[st.mode] || SUBS.community;
+        reset(el);
+      });
       on('#csets', 'onclick', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; $$('#csets .chip', el).forEach((c) => c.classList.toggle('on', c === b)); st.cset = +b.dataset.c; reset(el); });
       on('#sort', 'onchange', (e) => { st.sort = e.target.value; reset(el); });
+      on('#csort', 'onchange', (e) => { st.csort = e.target.value; reset(el); });
+      on('#ctype', 'onchange', (e) => { st.ctype = e.target.value; reset(el); });
+      on('#cres', 'onchange', (e) => { st.cres = +e.target.value; reset(el); });
       on('#ssort', 'onclick', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; $$('#ssort .chip', el).forEach((c) => c.classList.toggle('on', c === b)); st.shSort = b.dataset.s; reset(el); });
-      if (el.querySelector('#sort')) el.querySelector('#sort').disabled = st.mode !== 'community';
       on('#cats', 'onclick', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; $$('#cats .chip', el).forEach((c) => c.classList.toggle('on', c === b)); st.cat = +b.dataset.c; reset(el); });
-      on('#ccats', 'onclick', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; $$('#ccats .chip', el).forEach((c) => c.classList.toggle('on', c === b)); st.ccat = +b.dataset.c; reset(el); });
+      on('#ccats', 'onclick', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; $$('#ccats .chip', el).forEach((c) => c.classList.toggle('on', c === b)); st.ccat = +b.dataset.c; st.forceSet = ''; st.likedOnly = false; const lb = el.querySelector('#likedBtn'); if (lb) lb.classList.remove('on'); reset(el); });
       on('#noanimeBtn', 'onclick', () => { st.noanime = !st.noanime; const b = el.querySelector('#noanimeBtn'); if (b) { b.classList.toggle('on', st.noanime); b.textContent = `${st.noanime ? '✓ ' : ''}No anime`; } reset(el); });
+      on('#likedBtn', 'onclick', () => { st.likedOnly = !st.likedOnly; const b = el.querySelector('#likedBtn'); if (b) b.classList.toggle('on', st.likedOnly); reset(el); });
+      on('#up', 'onclick', () => uploadWallpaper(el));
       on('#lcats', 'onclick', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; $$('#lcats .chip', el).forEach((c) => c.classList.toggle('on', c === b)); st.lcat = +b.dataset.c; reset(el); });
       on('#ws-top', 'onclick', () => api('open:external', 'https://steamcommunity.com/workshop/browse/?appid=431960&browsesort=toprated&section=readytouseitems&actualsort=toprated&days=30'));
       el.querySelectorAll('[data-goto-settings]').forEach((b) => b.onclick = () => L.go('settings', { section: 'sources' }));
@@ -79,7 +195,11 @@
 
     function query() {
       if (video) return { q: LIVE_CATS[st.lcat][1] };
-      if (st.mode === 'catalog') return { q: st.q, set: st.q ? '' : (CATALOG_CATS[st.ccat] || [''])[0], noAnime: st.noanime };
+      if (st.mode === 'catalog') {
+        const set = st.forceSet || (st.q ? '' : (CATALOG_CATS[st.ccat] || [''])[0]);
+        // All is the anime-light shop window; picking a category shows that category in full.
+        return { q: st.q, set, noAnime: st.noanime, sort: st.csort, type: st.ctype, minW: st.cres, safe: !st.q && !set };
+      }
       if (st.mode === 'collections') return { q: st.q, set: COL_SETS[st.cset][0] };
       if (st.q) return { q: st.q, cats: st.noanime ? '101' : '110' };
       const c = CATS[st.cat];
@@ -102,6 +222,17 @@
 
     async function load(el, first) {
       if (st.loading) return;
+      // Favourites are local, so they render instantly and don't need a source.
+      if (st.likedOnly && !video) {
+        const grid = el.querySelector('#grid');
+        const list = L.likes ? L.likes.favourites() : [];
+        st.items = list;
+        grid.innerHTML = list.length
+          ? list.map((it, i) => L.remoteCard(it, i)).join('')
+          : `<div class="empty" style="grid-column:1/-1"><div class="big-ic">${ic('heart')}</div><b>No favourites yet</b><span>Tap the heart on any wallpaper and it lands here, with its like count going up by one.</span></div>`;
+        el.querySelector('#sent').textContent = '';
+        return;
+      }
       const srcs = activeSources().filter((s) => !st.done[s]);
       if (!srcs.length) { el.querySelector('#sent').textContent = st.items.length ? 'That’s everything ✦' : ''; return; }
       st.loading = true;
@@ -111,18 +242,20 @@
       const qq = query();
       const results = await Promise.all(srcs.map((s) => s === 'shared'
         ? L.community.list({ page: st.pages[s] ?? 0, sort: st.shSort }).then((r) => ({ s, r: r.error && !r.items.length ? { error: r.error, items: [] } : r }))
-        : api('sources:search', { source: s, q: qq.q, cats: qq.cats, set: qq.set, noAnime: qq.noAnime, sort: sort[2], range: sort[3], seed: st.seed, page: st.pages[s] ?? (s === 'wikimedia' ? 0 : 1), video }).then((r) => ({ s, r }))));
+        : api('sources:search', { source: s, q: qq.q, cats: qq.cats, set: qq.set, noAnime: qq.noAnime, sort: st.mode === 'catalog' ? qq.sort : sort[2], type: qq.type, minW: qq.minW, safe: qq.safe, range: sort[3], seed: st.seed, page: st.pages[s] ?? (s === 'wikimedia' ? 0 : 1), video }).then((r) => ({ s, r }))));
       if (gen !== st.gen) return;
       st.loading = false;
       const batches = [];
       for (const { s, r } of results) {
-        if (r.error) { st.done[s] = true; if (r.needsKey) st.keyErr = r.needsKey; else console.warn(s, r.error); continue; }
+        if (r.error && !(r.items && r.items.length)) { st.done[s] = true; if (r.needsKey) st.keyErr = r.needsKey; else console.warn(s, r.error); continue; }
+        if (r.error) { st.done[s] = true; console.warn(s, r.error); }
         if (r.seed) st.seed = r.seed;
         st.pages[s] = r.next; if (r.next == null) st.done[s] = true;
         batches.push(r.items);
       }
       const fresh = [];
       for (let i = 0; batches.some((b) => b[i]); i++) for (const b of batches) if (b[i] && !st.items.find((x) => x.key === b[i].key) && !fresh.find((x) => x.key === b[i].key)) fresh.push(b[i]);
+      if (st.mode === 'catalog' && st.csort === 'likes' && L.likes) fresh.sort((a, b) => L.likes.count(b) - L.likes.count(a));
       const grid = el.querySelector('#grid');
       if (first) grid.innerHTML = '';
       const start = st.items.length;
@@ -160,6 +293,16 @@
           <div class="ix-card" style="--c:#3ee0d0;--i:4"><div class="ix-ic">${ic('island')}</div><h4>Dynamic Island</h4><p>A notch-style island at the top of your screen. Hover it for music controls, battery, and quick wallpaper actions. Pops open when the song changes.</p><div class="set-row" style="padding:0;border:0"><div class="txt"><b>Show Dynamic Island</b></div>${L.switchHTML('ixisland', s.island)}</div></div>
         </div>
 
+        <h3 class="sec">${ic('globe')} Live & linked wallpapers</h3>
+        <div class="ix-grid">
+          <div class="ix-card" style="--c:#66c0f4;--i:5"><div class="ix-ic">${ic('steam')}</div><h4>Steam profile</h4><p>Your Steam profile, stats and recent games as a live page. Click through in edit mode.</p><button class="btn primary" data-preset="https://steamcommunity.com/my/">Open Steam</button></div>
+          <div class="ix-card" style="--c:#5865f2;--i:6"><div class="ix-ic">${ic('chat')}</div><h4>Discord</h4><p>Your servers and DMs on the wallpaper. Scroll and click without leaving the desktop.</p><button class="btn primary" data-preset="https://discord.com/channels/@me">Open Discord</button></div>
+          <div class="ix-card" style="--c:#ff2d55;--i:7"><div class="ix-ic">${ic('play')}</div><h4>TikTok feed</h4><p>Your For You feed as an interactive wallpaper. Scroll the videos on your desktop.</p><button class="btn primary" data-preset="https://www.tiktok.com/foryou">Open TikTok</button></div>
+          <div class="ix-card" style="--c:#e2231a;--i:8"><div class="ix-ic">${ic('globe')}</div><h4>Roblox</h4><p>Roblox home and your experiences, live on the wallpaper.</p><button class="btn primary" data-preset="https://www.roblox.com/home">Open Roblox</button></div>
+          <div class="ix-card" style="--c:#ff5fb8;--i:9"><div class="ix-ic">${ic('user')}</div><h4>guns.lol</h4><p>Your guns.lol page over the desktop, with the profile card and links.</p><button class="btn primary" data-preset="https://guns.lol/vloxsin">Open guns.lol</button></div>
+          <div class="ix-card" style="--c:#3ee0d0;--i:10"><div class="ix-ic">${ic('clock')}</div><h4>Clock & date</h4><p>Add a clock, date, calendar, countdown or weather widget on top of any wallpaper.</p><button class="btn primary" data-ix="widgets">${ic('plus')}Add a widget</button></div>
+        </div>
+
         <h3 class="sec">${ic('sparkles')} Effects & parallax <span class="muted small" style="font-weight:500">— layered on top of any wallpaper, they react to your cursor</span></h3>
         <div class="fx-layout">
           <div class="fx-stage" id="fxstage" style="${L.thumbOf(cur) ? `background-image:url('${L.thumbOf(cur)}')` : 'background:#1c1c1f'}"><canvas id="fxc"></canvas><div class="hint">Move your mouse here to preview</div></div>
@@ -179,6 +322,7 @@
         const k = b.dataset.ix;
         try {
           if (k === 'interact') return api('interact:toggle');
+          if (k === 'widgets') return L.go('widgets');
           let spec = { kind: k };
           if (k === 'url') { const u = el.querySelector('#ixurl').value.trim(); if (!u) return L.toast('Type a website address first', 'err'); spec.url = u; }
           if (k === 'slideshow') spec.interval = +el.querySelector('#ixint').value;
@@ -186,6 +330,14 @@
           if (!item) return;
           await api('wallpaper:apply', item.id, L.selectedDisplay);
           L.toast(`${item.title} is live on your desktop`);
+        } catch (err) { L.toast(err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'err'); }
+      });
+      el.querySelectorAll('[data-preset]').forEach((b) => b.onclick = async () => {
+        try {
+          const item = await api('interactive:create', { kind: 'url', url: b.dataset.preset, title: b.closest('.ix-card').querySelector('h4').textContent });
+          if (!item) return;
+          await api('wallpaper:apply', item.id, L.selectedDisplay);
+          L.toast(`${item.title} is live — press Watch & interact`);
         } catch (err) { L.toast(err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), 'err'); }
       });
       el.querySelector('#ixisland').onchange = (e) => api('settings:set', { island: e.target.checked });

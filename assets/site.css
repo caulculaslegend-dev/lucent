@@ -555,15 +555,15 @@ footer .credits b { color: rgba(255, 255, 255, .8); font-weight: 600; }
 .winM .b2 span { padding: 5px 14px; border: 1px solid #fff; }
 @media (max-width: 700px) { .sheet .stage2 { grid-template-columns: 1fr; } .sheet .box { padding: 22px; } }
 
-/* "a new version is out" */
-.upd { position: fixed; right: 20px; bottom: 20px; z-index: 70; width: min(380px, calc(100vw - 40px)); border-radius: 22px; padding: 20px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 30px 70px rgba(30, 28, 60, .3); transform: translateY(30px); opacity: 0; transition: transform .45s var(--spring), opacity .3s; }
-.upd.on { transform: none; opacity: 1; }
-.upd .t { display: flex; gap: 12px; align-items: center; }
-.upd .t img { width: 46px; height: 46px; border-radius: 11px; }
-.upd h3 { font-size: 20px; }
-.upd ul { margin: 12px 0 0; padding-left: 18px; color: var(--graphite); font-size: 15px; display: grid; gap: 4px; }
-.upd .r { display: flex; gap: 8px; margin-top: 16px; }
-.upd .x { margin-left: auto; border: 0; background: none; font-size: 22px; cursor: pointer; align-self: start; color: var(--graphite); }
+/* "a new version is out" — compact toast */
+.upd { position: fixed; left: 50%; bottom: 22px; z-index: 70; display: flex; align-items: center; gap: 10px; padding: 8px 9px 8px 12px; max-width: calc(100vw - 32px); border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 18px 44px rgba(30, 28, 60, .22); transform: translate(-50%, 24px); opacity: 0; transition: transform .45s var(--spring), opacity .3s; }
+.upd.on { transform: translate(-50%, 0); opacity: 1; }
+.upd img { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.upd p { margin: 0; font-size: 14.5px; color: var(--graphite); white-space: nowrap; }
+.upd p b { color: var(--ink); font-weight: 700; }
+.upd .x { width: 28px; height: 28px; flex: none; border: 0; border-radius: 50%; background: #f0f0f4; color: var(--graphite); font-size: 17px; line-height: 1; cursor: pointer; }
+.upd .x:hover { background: #e6e6ec; }
+@media (max-width: 520px) { .upd { width: calc(100vw - 32px); border-radius: 18px; } .upd p { white-space: normal; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

@@ -67,14 +67,14 @@
   // ---------------------------------------------------------------- app state (what the desktop side normally sends)
   const DISPLAY = { id: '1', label: 'Built-in Retina Display', bounds: { x: 0, y: 0, width: 1440, height: 900 }, scale: 2, primary: true, current: null };
   const state = {
-    sys24: false, platform: 'darwin', arch: 'arm64', demo: true, version: '2.5.6',
+    sys24: false, platform: 'darwin', arch: 'arm64', demo: true, version: '2.5.9',
     settings: {
       accent: '#0a84ff', accent2: '#64d2ff', uiTheme: 'midnight', island: true, islandIdle: 'clock', launchAtLogin: true, pauseOnBattery: false,
       pauseFullscreen: true, noise: 0, hideAnime: true, lowEffects: false, batterySpoof: { enabled: false, level: 82, charging: false }, mod: '',
       muteVideos: true, videoVolume: 0.4, fps: 60, rotateMinutes: 0, rotateFrom: 'favorites', setSystemWallpaper: false, hideDesktopIcons: false,
       widgetsOn: true, widgetsAllDisplays: false, effect: { type: 'none', density: 0.5, color: '#ffffff', cursor: true }, parallax: 0,
       pexelsKey: '', unsplashKey: '', shareBase: '', reduceMotion: false, sounds: false, soundPack: 'soft', keyPack: 'aula', clickPack: 'soft', soundVolume: 0.5, soundHover: false,
-      onboarded: true, authSkipped: true, seenVersion: '2.5.6', ytPicked: true, steamKey: '', wsSource: '', lastPublished: 0, autoUpdate: 'ask',
+      onboarded: true, authSkipped: true, seenVersion: '2.5.9', ytPicked: true, steamKey: '', wsSource: '', lastPublished: 0, autoUpdate: 'ask',
       islandCfg: { modules: ['music', 'calendar', 'notes', 'ai', 'timer', 'weather', 'shelf', 'apps', 'mirror'], openOn: 'hover', actions: true, glow: true, city: '', ics: '', look: { shape: 'auto', width: 0, height: 0, radius: 0, gap: 8, ears: true, bg: 'black', outline: 'none', left: 'time', right: 'battery', clock24: null, seconds: false, textSize: 'm', font: 'system', motion: 'bouncy', wing: 0 } },
       standby: { enabled: false, minutes: 10 },
       dockCfg: { enabled: true, mode: 'desktop', position: 'bottom', size: 58, magnify: 1.6, style: 'glass', labels: true, autohide: false, replace: true, imported: true, dots: true, radius: 0 },

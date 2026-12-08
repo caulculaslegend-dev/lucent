@@ -199,11 +199,10 @@
     const seen = store.get('lucent-seen-version');
     if (!seen) { store.set('lucent-seen-version', ver); return; } // first visit: nothing is "new" yet
     if (seen === ver || !fresh) { store.set('lucent-seen-version', ver); return; }
-    const notes = String(j.body || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => /^[-*•]\s+/.test(l)).map((l) => l.replace(/^[-*•]\s+/, '').replace(/\*\*(.+?)\*\*/g, '$1')).slice(0, 4);
-    const box = document.createElement('div'); box.className = 'upd'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', `Lucent ${ver} is out`);
-    box.innerHTML = `<div class="t"><img src="assets/icon-256.png?v=240" alt=""><h3>Lucent ${esc(ver)} is out</h3><button class="x" type="button" aria-label="Close">×</button></div>${notes.length ? `<ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}<div class="r"><button class="btn ink sm" type="button" data-dl="auto">Get it</button><button class="btn line sm" type="button" data-later>Later</button></div>`;
-    const close = () => { store.set('lucent-seen-version', ver); box.classList.remove('on'); setTimeout(() => box.remove(), 400); };
-    box.addEventListener('click', (e) => { if (e.target.closest('.x,[data-later],[data-dl]')) close(); });
-    document.body.appendChild(box); setTimeout(() => box.classList.add('on'), 1800);
+    const box = document.createElement('div'); box.className = 'upd'; box.setAttribute('role', 'status'); box.setAttribute('aria-label', `Lucent ${ver} is out`);
+    box.innerHTML = `<img src="assets/icon-256.png?v=240" alt=""><p><b>Lucent ${esc(ver)}</b> is out</p><button class="btn ink sm" type="button" data-dl="auto">Get it</button><button class="x" type="button" aria-label="Dismiss">×</button>`;
+    const close = () => { store.set('lucent-seen-version', ver); box.classList.remove('on'); setTimeout(() => box.remove(), 350); };
+    box.addEventListener('click', (e) => { if (e.target.closest('.x,[data-dl]')) close(); });
+    document.body.appendChild(box); setTimeout(() => box.classList.add('on'), 1400);
   }
 })();

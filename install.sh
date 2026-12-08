@@ -31,7 +31,7 @@ else
   FILE="Lucent-mac-intel.dmg"; KIND="Intel"
 fi
 URL="https://github.com/$REPO/releases/latest/download/$FILE"
-FALLBACK_URL="https://github.com/$REPO/releases/download/v2.5.6/$FILE"
+FALLBACK_URL="https://github.com/$REPO/releases/download/v2.5.8/$FILE"
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/lucent.XXXXXX")" || fail "Couldn't make a temporary folder."
 MNT="$TMP/volume"
